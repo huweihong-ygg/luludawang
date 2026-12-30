@@ -31,20 +31,38 @@
     button:focus-visible { outline:3px solid #65aefa; outline-offset:3px; }
     .page { position:relative; height:100%; display:flex; align-items:center; justify-content:center; padding:22px; }
     .game { width:min(1080px,100%); height:min(740px,calc(100vh - 40px)); min-height:540px; display:grid; grid-template-columns:242px minmax(440px,1fr) 230px; gap:16px; }
-    .panel { border-radius:28px; background:rgba(255,252,244,.78); box-shadow:0 15px 40px rgba(120,75,30,.09); position:relative; }
+    .panel { border-radius:28px; background:linear-gradient(165deg,rgba(255,253,248,.9),rgba(255,248,234,.78)); box-shadow:0 18px 44px rgba(120,75,30,.1), inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 1px rgba(255,255,255,.65); position:relative; }
     .side { display:flex; flex-direction:column; }
     .brand { padding:22px 20px 10px; }
     .eyebrow { color:var(--orange); font-size:11px; letter-spacing:.19em; font-weight:900; text-transform:uppercase; }
     h1 { font-size:26px; letter-spacing:.03em; line-height:1.1; margin:4px 0 6px; color:#503321; }
     .brand p { margin:0; color:var(--muted); font-size:12px; line-height:1.5; font-weight:700; }
     .mascot-stage { position:relative; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:8px; margin-top:4px; margin-bottom:10px; padding:0 14px; }
-    .speech { position:relative; max-width:100%; font-size:12px; font-weight:900; background:white; border-radius:13px 13px 13px 4px; padding:7px 12px; box-shadow:0 5px 15px rgba(99,62,30,.11); color:#8a5a29; z-index:5; animation:bubble .35s both; text-align:center; }
-    .speech:after { content:""; position:absolute; left:24px; bottom:-5px; width:10px; height:10px; transform:rotate(45deg); background:white; border-radius:0 0 3px 0; }
-    @keyframes bubble { from{opacity:0; transform:translateY(6px) scale(.94)} }
-    .mascot-frame { width:196px; height:218px; overflow:hidden; border-radius:45% 45% 32px 32px; position:relative; background:linear-gradient(150deg,#fff8e8,#f9e9cf); border:4px solid rgba(255,255,255,.88); box-shadow:0 14px 25px rgba(137,85,36,.13); flex:0 0 auto; }
-    .mascot-frame:after { content:"🎃"; position:absolute; right:12px; top:5px; font-size:18px; transform:rotate(14deg); filter:drop-shadow(0 2px 3px rgba(105,60,18,.2)); }
-    .mascot { width:100%; height:100%; object-fit:cover; object-position:center 31%; transition:transform .22s; transform-origin:center bottom; }
-    .mascot-frame { isolation:isolate; }
+    .speech { position:relative; max-width:100%; font-size:12px; font-weight:900; background:white; border-radius:13px 13px 13px 4px; padding:7px 12px; box-shadow:0 5px 15px rgba(99,62,30,.11); color:#8a5a29; z-index:5; animation:bubble .2s both; text-align:center; transition:background .22s, color .22s, box-shadow .22s, transform .22s; }
+    .speech:after { content:""; position:absolute; left:24px; bottom:-5px; width:10px; height:10px; transform:rotate(45deg); background:inherit; border-radius:0 0 3px 0; }
+    .speech.mood-happy { background:#fff7d6; color:#b55f0b; box-shadow:0 6px 16px rgba(235,152,36,.24), 0 0 0 1.5px rgba(255,204,77,.65); transform:scale(1.04); }
+    .speech.mood-excited { background:linear-gradient(135deg,#ffae32,#f06918); color:#fff; box-shadow:0 8px 20px rgba(224,98,16,.34), 0 0 0 2px rgba(255,255,255,.9); transform:scale(1.08); }
+    .speech.mood-oops { background:#fff1ee; color:#b84e38; box-shadow:0 5px 14px rgba(186,86,62,.16), 0 0 0 1.5px rgba(242,163,145,.55); }
+    @keyframes bubble { from{opacity:.55; transform:translateY(5px) scale(.94)} }
+    .mascot-frame { width:196px; height:220px; overflow:hidden; border-radius:45% 45% 32px 32px; position:relative; background:#ffffff; border:4px solid rgba(255,255,255,.92); box-shadow:0 14px 25px rgba(137,85,36,.13); flex:0 0 auto; isolation:isolate; transition:background .25s, box-shadow .25s; }
+    .mascot-frame.glow-happy { box-shadow:0 14px 28px rgba(235,158,38,.28), 0 0 0 3px rgba(255,212,92,.55); }
+    .mascot-frame.glow-excited { box-shadow:0 16px 34px rgba(242,124,22,.4), 0 0 0 4px rgba(255,196,61,.78); }
+    .mascot-frame.glow-excited:before { content:""; position:absolute; inset:-20%; z-index:0; background:conic-gradient(from 0deg,rgba(255,223,115,.22),transparent 18%,rgba(255,168,76,.22) 36%,transparent 54%,rgba(255,223,115,.22) 72%,transparent); animation:mascotRays 4s linear infinite; pointer-events:none; }
+    @keyframes mascotRays { to{ transform:rotate(360deg); } }
+    .mascot-fx { position:absolute; inset:0; z-index:4; pointer-events:none; overflow:hidden; }
+    .mascot-spark { position:absolute; font-size:16px; line-height:1; pointer-events:none; animation:mascotSpark .88s cubic-bezier(.16,.84,.4,1) forwards; }
+    @keyframes mascotSpark {
+      0% { opacity:0; transform:translate(-50%,0) scale(.4) rotate(0deg); }
+      22% { opacity:1; transform:translate(calc(-50% + var(--mx)*.35),calc(var(--my)*.3)) scale(1.18) rotate(12deg); }
+      100% { opacity:0; transform:translate(calc(-50% + var(--mx)),var(--my)) scale(.65) rotate(-18deg); }
+    }
+    .mascot-frame:after { content:""; display:none; }
+    .mascot { position:relative; z-index:1; width:100%; height:100%; object-fit:contain; object-position:center bottom; transition:transform .2s; transform-origin:center bottom; animation:mascotIdle 2.9s ease-in-out infinite; }
+    .mobile-mascot { position:relative; z-index:1; transform-origin:center bottom; animation:mascotIdle 2.9s ease-in-out infinite; }
+    @keyframes mascotIdle {
+      0%,100% { transform:translateY(0) scale(1,1); }
+      50% { transform:translateY(-2px) scale(1.016,.986); }
+    }
     .mascot-frame.switching .mascot { animation: characterOut .19s cubic-bezier(.55,0,.8,.45) both; }
     .mascot-frame.switching .character-puff { animation: puff .4s ease-out both; }
     @keyframes characterOut { to{ opacity:.15; transform:translateY(7px) scale(.94,.92); filter:blur(1.5px); } }
@@ -52,10 +70,30 @@
     @keyframes characterIn { from{ opacity:.2; transform:translateY(9px) scale(.94,.91); filter:blur(1px); } }
     .character-puff { position:absolute; z-index:2; width:90px; height:90px; left:50%; top:55%; transform:translate(-50%,-50%) scale(.5); opacity:0; pointer-events:none; border-radius:50%; background:radial-gradient(circle,#fff 0 18%,rgba(255,226,181,.95) 35%,transparent 70%); filter:blur(1px); }
     @keyframes puff { 0%{opacity:.9; transform:translate(-50%,-50%) scale(.55)} 100%{opacity:0; transform:translate(-50%,-50%) scale(1.65)} }
-    .mascot.jump { animation:jump .55s; }
-    @keyframes jump { 0%,100%{transform:translateY(0) scale(1)} 35%{transform:translateY(-15px) scale(1.02,.98) rotate(-2deg)} 60%{transform:translateY(0) scale(.98,1.03)} }
-    .mascot.ooops { animation:wobble .5s; }
-    @keyframes wobble { 25%{transform:rotate(-4deg)} 65%{transform:rotate(4deg)} }
+    .mascot.mood-happy, .mobile-mascot.mood-happy { animation:mascotHappy .56s cubic-bezier(.22,1.15,.36,1) both; }
+    @keyframes mascotHappy {
+      0% { transform:translateY(0) scale(1.06,.92); }
+      38% { transform:translateY(-11px) scale(.95,1.06) rotate(-3deg); }
+      70% { transform:translateY(1px) scale(1.04,.96) rotate(1.5deg); }
+      100% { transform:translateY(0) scale(1,1) rotate(0); }
+    }
+    .mascot.mood-excited, .mobile-mascot.mood-excited { animation:mascotExcited .72s cubic-bezier(.22,1.25,.36,1) both; }
+    @keyframes mascotExcited {
+      0% { transform:translateY(0) scale(1.1,.88); }
+      26% { transform:translateY(-16px) scale(.93,1.09) rotate(-4deg); }
+      52% { transform:translateY(0) scale(1.08,.92) rotate(3deg); }
+      76% { transform:translateY(-8px) scale(.97,1.04) rotate(-2deg); }
+      100% { transform:translateY(0) scale(1,1) rotate(0); }
+    }
+    .mascot.mood-oops, .mobile-mascot.mood-oops { animation:mascotOops .5s ease-in-out both; }
+    @keyframes mascotOops {
+      20% { transform:rotate(-5deg) translateX(-3px); }
+      45% { transform:rotate(4deg) translateX(3px); }
+      72% { transform:rotate(-2deg) translateX(-1px); }
+      100% { transform:rotate(0) translateX(0); }
+    }
+    .mascot.jump { animation:mascotExcited .72s both; }
+    .mascot.ooops { animation:mascotOops .5s both; }
     .character-switch { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:rgba(244,222,197,.55); padding:5px; border-radius:16px; margin:0 20px 15px; }
     .character-switch button { padding:10px 3px; border-radius:12px; font-size:12px; font-weight:900; color:#aa836c; background:transparent; transition:.2s; }
     .character-switch button.on { background:#fff; color:#5d3d2a; box-shadow:0 3px 10px rgba(95,56,25,.1); }
@@ -80,21 +118,45 @@
     .top-actions { display:flex; gap:6px; }
     .icon-btn { width:35px; height:35px; display:grid; place-items:center; border-radius:12px; background:rgba(255,252,246,.9); font-size:16px; box-shadow:0 4px 12px rgba(97,57,21,.08); transition:.18s; }
     .icon-btn:hover { transform:translateY(-2px); background:#fff; }
-    .board-panel { flex:1 1 0; height:0; min-height:0; background:#fffaf0; padding:12px; display:flex; justify-content:center; align-items:center; border-radius:30px; box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.8); position:relative; overflow:hidden; }
-    .board-panel:before { content:""; position:absolute; inset:5px; border-radius:26px; border:1px solid rgba(234,171,90,.23); pointer-events:none; }
-    .board-wrap { position:relative; flex:0 0 auto; }
-    #board { position:absolute; inset:0; background:#f2dfbd; border-radius:22px; box-shadow:inset 0 4px 10px rgba(122,77,34,.1); overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
-    #board:before { content:""; position:absolute; inset:6px; border-radius:18px; background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 1px,transparent 1px 12.5%); border:1px solid rgba(255,255,255,.3); pointer-events:none; z-index:1; }
+    .board-panel { flex:1 1 0; height:0; min-height:0; background:linear-gradient(160deg,#fffdf8,#fff4df); padding:12px; display:flex; justify-content:center; align-items:center; border-radius:30px; box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 1px rgba(242,193,125,.3); position:relative; overflow:hidden; }
+    .board-panel:before { content:""; position:absolute; inset:6px; border-radius:25px; border:1px dashed rgba(232,169,85,.28); pointer-events:none; }
+    .board-wrap { position:relative; flex:0 0 auto; will-change:transform; }
+    .board-wrap.shake-sm { animation:boardShakeSm .2s cubic-bezier(.36,.07,.19,.97); }
+    .board-wrap.shake-md { animation:boardShakeMd .24s cubic-bezier(.36,.07,.19,.97); }
+    .board-wrap.shake-lg { animation:boardShakeLg .28s cubic-bezier(.36,.07,.19,.97); }
+    @keyframes boardShakeSm {
+      20% { transform:translate3d(-2px,1.5px,0); }
+      45% { transform:translate3d(2px,-1px,0); }
+      70% { transform:translate3d(-1px,0.5px,0); }
+      100% { transform:translate3d(0,0,0); }
+    }
+    @keyframes boardShakeMd {
+      18% { transform:translate3d(-3.5px,2px,0) rotate(-.35deg); }
+      40% { transform:translate3d(3.5px,-2px,0) rotate(.35deg); }
+      62% { transform:translate3d(-2px,1.5px,0) rotate(-.15deg); }
+      82% { transform:translate3d(1.5px,-0.5px,0); }
+      100% { transform:translate3d(0,0,0); }
+    }
+    @keyframes boardShakeLg {
+      15% { transform:translate3d(-5px,3px,0) rotate(-.55deg); }
+      35% { transform:translate3d(5px,-2.5px,0) rotate(.55deg); }
+      55% { transform:translate3d(-3px,2px,0) rotate(-.3deg); }
+      75% { transform:translate3d(2px,-1px,0) rotate(.15deg); }
+      100% { transform:translate3d(0,0,0); }
+    }
+    #board { position:absolute; inset:0; background-color:#efe0c2; background-image:repeating-conic-gradient(rgba(255,248,232,.48) 0% 25%, transparent 0% 50%); background-size:25% 25%; border-radius:22px; box-shadow:inset 0 4px 12px rgba(122,77,34,.14), inset 0 -2px 0 rgba(255,255,255,.55); overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    #board:before { content:""; position:absolute; inset:0; border-radius:22px; box-shadow:inset 0 0 0 2px rgba(255,255,255,.45); pointer-events:none; z-index:1; }
     .tile-layer { position:absolute; inset:0; z-index:2; }
     .fx-layer { position:absolute; inset:0; z-index:20; pointer-events:none; }
     .tile { position:absolute; left:0; top:0; z-index:2; display:grid; place-items:center; cursor:grab; touch-action:none; will-change:transform,opacity; backface-visibility:hidden; }
     .tile:active { cursor:grabbing; }
-    .tile.swapping { z-index:6; transition:transform .185s cubic-bezier(.25,.8,.35,1); }
-    .fruit { position:relative; height:87%; width:87%; display:grid; place-items:center; border-radius:24%; background:rgba(255,251,239,.75); box-shadow:0 3px 0 rgba(154,101,46,.12), inset 0 2px 1px rgba(255,255,255,.95); transform:scale(1); transition:transform .12s cubic-bezier(.2,.9,.3,1), filter .12s, background .12s; backface-visibility:hidden; }
+    .tile.swapping { z-index:6; transition:transform .165s cubic-bezier(.25,.8,.35,1); }
+    .fruit { position:relative; height:88%; width:88%; display:grid; place-items:center; border-radius:27%; background:linear-gradient(165deg,rgba(255,254,250,.96) 0%,rgba(255,247,228,.86) 100%); box-shadow:0 3.5px 0 rgba(164,108,52,.15), 0 6px 10px rgba(120,76,30,.08), inset 0 2px 1px rgba(255,255,255,.98), inset 0 -2px 4px rgba(235,193,134,.22); transform:scale(1); transition:transform .13s cubic-bezier(.2,.9,.3,1), filter .13s, background .13s, box-shadow .13s; backface-visibility:hidden; overflow:hidden; }
+    .fruit:before { content:""; position:absolute; left:12%; right:12%; top:6%; height:26%; border-radius:50%; background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0)); pointer-events:none; }
     .fruit, .fruit * { pointer-events:none; -webkit-user-drag:none; user-select:none; }
     .fruit { pointer-events:auto; }
-    .fruit svg { display:block; width:76%; height:76%; overflow:visible; filter:drop-shadow(0 3px 2px rgba(105,68,28,.15)); pointer-events:none; }
-    .tile:hover .fruit { transform:scale(1.04); background:#fffdf5; }
+    .fruit svg { position:relative; z-index:1; display:block; width:82%; height:82%; overflow:visible; filter:drop-shadow(0 2.5px 2px rgba(105,64,22,.16)); pointer-events:none; }
+    .tile:hover .fruit { transform:scale(1.055) translateY(-1px); background:linear-gradient(165deg,#ffffff 0%,#fff9eb 100%); box-shadow:0 4.5px 0 rgba(164,108,52,.16), 0 8px 14px rgba(120,76,30,.12), inset 0 2px 1px #fff; }
     .tile.selected .fruit { transform:scale(1.02); background:#fff4ba; box-shadow:0 0 0 3px #ffc629,0 5px 13px rgba(227,135,29,.34); }
     .tile.keyboard-lock .fruit { transform:scale(1.07); background:#ffe893; box-shadow:0 0 0 3.5px #e66b12,0 6px 15px rgba(214,98,18,.42); }
     .tile.grabbed .fruit { transform:scale(.93); box-shadow:0 0 0 2px rgba(255,210,70,.75),0 4px 9px rgba(227,135,29,.2); }
@@ -105,28 +167,71 @@
     .tile.hint .fruit { animation:hint .85s infinite; }
     @keyframes hint { 50%{transform:scale(1.1); box-shadow:0 0 0 3px rgba(255,194,56,.55)} }
     .tile.pop { z-index:8; pointer-events:none; }
-    .tile.pop .fruit { animation:pop .18s cubic-bezier(.22,.8,.3,1) forwards; }
+    .tile.pop .fruit { animation:pop .2s cubic-bezier(.22,.8,.3,1) forwards; }
     @keyframes pop {
       0% { transform:scale(1); filter:brightness(1); }
-      32% { transform:scale(1.15) rotate(2deg); filter:brightness(1.12); }
-      100% { transform:scale(.12) rotate(-7deg); opacity:0; filter:brightness(1.35); }
+      35% { transform:scale(1.22) rotate(4deg); filter:brightness(1.18); }
+      100% { transform:scale(.08) rotate(-10deg); opacity:0; filter:brightness(1.45); }
     }
     .tile.bad { animation:bad .28s; }
-    @keyframes bad { 25%{transform:translateX(-4px)} 65%{transform:translateX(4px)} }
+    @keyframes bad { 20%{transform:translate3d(calc(var(--bad-x,0px) - 5px),var(--bad-y,0px),0)} 50%{transform:translate3d(calc(var(--bad-x,0px) + 5px),var(--bad-y,0px),0)} 80%{transform:translate3d(calc(var(--bad-x,0px) - 2px),var(--bad-y,0px),0)} 100%{transform:translate3d(var(--bad-x,0px),var(--bad-y,0px),0)} }
     .tile.falling { z-index:4; will-change:transform; }
-    .tile.landed { animation:landSquash .18s cubic-bezier(.2,.8,.3,1); }
-    @keyframes landSquash { 45%{transform:translate3d(var(--land-x),var(--land-y),0) scale(1.035,.94)} }
+    .tile.landed .fruit { animation:landSquash .22s cubic-bezier(.22,1.25,.35,1); }
+    @keyframes landSquash {
+      0% { transform:scale(1,1); }
+      35% { transform:scale(1.11,.86) translateY(3px); }
+      72% { transform:scale(.96,1.05) translateY(-1px); }
+      100% { transform:scale(1,1); }
+    }
     .fruit.entering { animation:fruitEnter .24s cubic-bezier(.2,.8,.35,1) both; }
     @keyframes fruitEnter { from{opacity:.25; transform:scale(.88)} }
     .tile.spawning .fruit { animation:fruitSpawn .24s cubic-bezier(.2,.75,.35,1) both; }
-    @keyframes fruitSpawn { from{opacity:0; transform:translateY(-.4em) scale(.9)} }
+    @keyframes fruitSpawn { from{opacity:0; transform:translateY(-.35em) scale(.86)} }
     .tile.frozen .fruit { animation:none !important; opacity:0; transform:scale(.97); transition:opacity .06s; }
-    .particle { position:absolute; z-index:20; width:6px; height:6px; border-radius:50%; pointer-events:none; animation:particle .42s cubic-bezier(.2,.6,.4,1) forwards; }
-    @keyframes particle { to { transform:translate(var(--dx),var(--dy)) rotate(180deg); opacity:0; } }
-    .float-score { position:absolute; z-index:30; color:#e26a16; font-size:20px; font-weight:900; pointer-events:none; text-shadow:0 2px 0 white; animation:floatscore .65s ease-out forwards; }
-    @keyframes floatscore { to{transform:translateY(-45px) scale(1.15); opacity:0} }
-    .combo { position:absolute; z-index:22; left:50%; top:40%; transform:translate(-50%,-50%) rotate(-5deg); color:#fff; font-size:clamp(24px,5vw,40px); font-weight:900; text-align:center; pointer-events:none; -webkit-text-stroke:2px #d86810; text-shadow:0 5px 0 #d86810,0 8px 16px rgba(117,59,7,.25); animation:combo .8s both; }
-    @keyframes combo { 0%{opacity:0; transform:translate(-50%,-50%) scale(.4) rotate(-8deg)} 25%,60%{opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-3deg)} 100%{opacity:0; transform:translate(-50%,-100%) scale(.95)} }
+    .tile.special-h .fruit, .tile.special-v .fruit { background:linear-gradient(155deg,#fffdf2,#ffe8b3); box-shadow:0 3.5px 0 rgba(204,132,20,.28), 0 0 0 2px #ffbe3b, inset 0 2px 1px #fff; }
+    .tile.special-h .fruit:after, .tile.special-v .fruit:after { content:""; position:absolute; z-index:2; pointer-events:none; border-radius:999px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.92),#ffd34d,rgba(255,255,255,.92),transparent); box-shadow:0 0 8px rgba(255,193,56,.9); animation:specialPulse 1.2s ease-in-out infinite; }
+    .tile.special-h .fruit:after { left:6%; right:6%; top:50%; height:11%; transform:translateY(-50%); }
+    .tile.special-v .fruit:after { top:6%; bottom:6%; left:50%; width:11%; transform:translateX(-50%); background:linear-gradient(180deg,transparent,rgba(255,255,255,.92),#ffd34d,rgba(255,255,255,.92),transparent); }
+    .tile.special-rainbow .fruit { background:linear-gradient(135deg,#fff6f8,#fffbe6 50%,#eef7ff); box-shadow:0 3.5px 0 rgba(164,108,180,.26), 0 0 0 2.5px #ff9de2, 0 0 14px rgba(255,180,220,.55), inset 0 2px 1px #fff; animation:rainbowGlow 2.4s linear infinite; }
+    .tile.special-rainbow .fruit svg { width:86%; height:86%; }
+    @keyframes specialPulse { 0%,100%{opacity:.78; filter:brightness(1)} 50%{opacity:1; filter:brightness(1.25)} }
+    @keyframes rainbowGlow { 0%{filter:hue-rotate(0deg)} 100%{filter:hue-rotate(360deg)} }
+    .tile.spawn-special .fruit { animation:spawnSpecial .36s cubic-bezier(.18,1.35,.32,1); }
+    @keyframes spawnSpecial { 0%{transform:scale(.45) rotate(-14deg); filter:brightness(1.6)} 60%{transform:scale(1.18) rotate(5deg)} 100%{transform:scale(1) rotate(0)} }
+    .beam-h, .beam-v { position:absolute; z-index:24; pointer-events:none; border-radius:999px; background:linear-gradient(90deg,rgba(255,245,190,.1),#fff 20%,#ffd447 50%,#fff 80%,rgba(255,245,190,.1)); box-shadow:0 0 16px rgba(255,190,45,.95), 0 0 6px #fff; }
+    .beam-h { left:0; right:0; height:18px; transform:translateY(-50%) scaleY(1); animation:beamH .34s cubic-bezier(.16,.84,.44,1) forwards; }
+    .beam-v { top:0; bottom:0; width:18px; background:linear-gradient(180deg,rgba(255,245,190,.1),#fff 20%,#ffd447 50%,#fff 80%,rgba(255,245,190,.1)); transform:translateX(-50%) scaleX(1); animation:beamV .34s cubic-bezier(.16,.84,.44,1) forwards; }
+    @keyframes beamH { 0%{opacity:0; transform:translateY(-50%) scaleY(.2)} 22%{opacity:1; transform:translateY(-50%) scaleY(1.25)} 100%{opacity:0; transform:translateY(-50%) scaleY(.08)} }
+    @keyframes beamV { 0%{opacity:0; transform:translateX(-50%) scaleX(.2)} 22%{opacity:1; transform:translateX(-50%) scaleX(1.25)} 100%{opacity:0; transform:translateX(-50%) scaleX(.08)} }
+    .rainbow-ray { position:absolute; z-index:23; height:5px; border-radius:999px; transform-origin:0 50%; background:linear-gradient(90deg,#ff6fa5,#ffd43b,#72efdd,#6ea8ff); box-shadow:0 0 10px rgba(255,212,92,.85); pointer-events:none; animation:rayFade .34s ease-out forwards; }
+    @keyframes rayFade { 0%{opacity:0} 25%{opacity:1} 100%{opacity:0} }
+    .burst-ring { position:absolute; z-index:19; width:26px; height:26px; border-radius:50%; border:3px solid var(--ring-color,#ffb347); transform:translate(-50%,-50%) scale(.4); opacity:.9; pointer-events:none; animation:burstRing .38s cubic-bezier(.16,.84,.44,1) forwards; }
+    @keyframes burstRing { to { transform:translate(-50%,-50%) scale(2.4); opacity:0; border-width:1px; } }
+    .particle { position:absolute; z-index:21; width:7px; height:7px; border-radius:50%; pointer-events:none; box-shadow:0 1px 3px rgba(90,45,10,.15); animation:particle .48s cubic-bezier(.15,.72,.35,1) forwards; }
+    .particle.star { width:11px; height:11px; border-radius:0; background:transparent !important; box-shadow:none; font-size:12px; line-height:1; display:grid; place-items:center; color:var(--star-color,#ffcf3c); }
+    @keyframes particle {
+      0% { transform:translate(-50%,-50%) scale(1) rotate(0deg); opacity:1; }
+      100% { transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2) rotate(200deg); opacity:0; }
+    }
+    .float-score { position:absolute; z-index:30; transform:translate(-50%,-50%); padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.95); color:#d95e10; font-size:14px; font-weight:900; letter-spacing:.02em; line-height:1.25; white-space:nowrap; pointer-events:none; box-shadow:0 4px 12px rgba(145,74,18,.22), 0 0 0 1.5px rgba(255,198,92,.55); animation:floatscore .75s cubic-bezier(.2,.9,.3,1) forwards; }
+    .float-score.is-combo { background:linear-gradient(135deg,#fff4c2,#ffd666); color:#b24708; font-size:15px; box-shadow:0 5px 14px rgba(214,104,12,.28), 0 0 0 1.5px #fff; }
+    @keyframes floatscore {
+      0% { opacity:0; transform:translate(-50%,-20%) scale(.6); }
+      20% { opacity:1; transform:translate(-50%,-65%) scale(1.12); }
+      45% { opacity:1; transform:translate(-50%,-85%) scale(1); }
+      100% { opacity:0; transform:translate(-50%,-155%) scale(.92); }
+    }
+    .combo { position:absolute; z-index:26; left:50%; top:36%; display:inline-flex; align-items:center; gap:6px; padding:9px 20px; border-radius:999px; transform:translate(-50%,-50%); color:#fff; font-size:clamp(18px,3.2vw,26px); font-weight:900; letter-spacing:.06em; line-height:1; white-space:nowrap; pointer-events:none; background:linear-gradient(135deg,#ffb52e 0%,#f16f18 100%); box-shadow:0 8px 22px rgba(212,92,12,.38), 0 3px 0 rgba(173,68,8,.5), inset 0 1px 0 rgba(255,255,255,.55), 0 0 0 3px rgba(255,255,255,.92); animation:comboPop .88s cubic-bezier(.2,.95,.3,1) forwards; }
+    .combo.combo-3 { background:linear-gradient(135deg,#ff8c38 0%,#e64d24 100%); box-shadow:0 9px 24px rgba(214,68,24,.4), 0 3px 0 rgba(168,45,14,.5), inset 0 1px 0 rgba(255,255,255,.55), 0 0 0 3px rgba(255,255,255,.94); }
+    .combo.combo-4 { background:linear-gradient(135deg,#ff6f91 0%,#e03a68 100%); box-shadow:0 10px 26px rgba(204,48,96,.42), 0 3px 0 rgba(154,28,68,.5), inset 0 1px 0 rgba(255,255,255,.55), 0 0 0 3px rgba(255,255,255,.95); }
+    .combo.combo-5 { background:linear-gradient(135deg,#ffd54f 0%,#ff7e21 55%,#f2457d 100%); box-shadow:0 10px 28px rgba(218,86,32,.45), 0 3px 0 rgba(168,46,24,.5), inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 3px rgba(255,255,255,.96); }
+    @keyframes comboPop {
+      0% { opacity:0; transform:translate(-50%,-35%) scale(.5); }
+      18% { opacity:1; transform:translate(-50%,-50%) scale(1.1); }
+      34% { opacity:1; transform:translate(-50%,-50%) scale(1); }
+      72% { opacity:1; transform:translate(-50%,-56%) scale(1); }
+      100% { opacity:0; transform:translate(-50%,-95%) scale(.92); }
+    }
     .overlay { position:absolute; inset:0; z-index:40; border-radius:inherit; display:grid; place-items:center; background:rgba(255,246,226,.82); backdrop-filter:blur(8px); padding:20px; text-align:center; }
     .overlay.hidden { display:none; }
     .dialog { max-width:310px; padding:25px 27px 22px; border-radius:24px; background:white; box-shadow:0 20px 50px rgba(103,62,27,.2); animation:modal .3s cubic-bezier(.2,1,.4,1) both; }
@@ -179,7 +284,7 @@
       .mobile-board-head { display:grid; order:2; grid-template-columns:86px minmax(0,1fr); gap:10px; min-height:92px; padding:6px 12px 6px 6px; border-radius:20px; background:linear-gradient(145deg,rgba(255,253,247,.96),rgba(255,242,221,.92)); box-shadow:0 8px 20px rgba(112,68,30,.1),inset 0 0 0 1px rgba(255,255,255,.65); align-items:center; }
       .mobile-character { height:84px; border-radius:14px; overflow:hidden; position:relative; background:rgba(255,246,228,.7); }
       .mobile-mascot { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
-      .mobile-character-toggle { position:absolute; right:3px; bottom:3px; width:22px; height:22px; border-radius:50%; padding:0; background:rgba(255,251,239,.96); color:#b47945; font-size:10px; box-shadow:0 2px 4px rgba(100,61,22,.16); }
+      .mobile-character-toggle { position:absolute; z-index:6; right:3px; bottom:3px; width:24px; height:24px; border-radius:50%; padding:0; background:rgba(255,251,239,.98); color:#b47945; font-size:11px; box-shadow:0 2px 6px rgba(100,61,22,.2); }
       .mobile-identity { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px; }
       .mobile-name-row { display:flex; align-items:baseline; gap:6px; min-width:0; }
       .mobile-name-row strong { font-size:17px; color:#5a3926; line-height:1; font-weight:900; flex:0 0 auto; }
@@ -237,6 +342,7 @@
     <radialGradient id="lulu-b" cx=".35" cy=".25"><stop stop-color="#90b9f8"/><stop offset=".55" stop-color="#5875d5"/><stop offset="1" stop-color="#3546a2"/></radialGradient>
     <linearGradient id="lulu-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6eac56"/><stop offset="1" stop-color="#3e7939"/></linearGradient>
     <linearGradient id="lulu-pe" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#dbef94"/><stop offset=".6" stop-color="#aacf4e"/><stop offset="1" stop-color="#67a639"/></linearGradient>
+    <radialGradient id="lulu-rb" cx=".32" cy=".28"><stop stop-color="#fff4b8"/><stop offset=".35" stop-color="#ff85b3"/><stop offset=".68" stop-color="#6bc5ff"/><stop offset="1" stop-color="#a66bff"/></radialGradient>
   </defs>
 </svg>
 <main class="page">
@@ -249,7 +355,7 @@
       </div>
           <div class="mascot-stage">
         <div class="speech" id="speech">准备好了吗？开摘！</div>
-        <div class="mascot-frame" id="mascotFrame"><img class="mascot" id="mascot" src="assets/lulu.png" alt="噜噜角色"><i class="character-puff"></i></div>
+        <div class="mascot-frame" id="mascotFrame"><img class="mascot" id="mascot" src="assets/lulu.png" alt="噜噜角色"><i class="character-puff"></i><div class="mascot-fx" id="mascotFx"></div></div>
       </div>
       <div class="character-switch" role="group" aria-label="选择角色">
         <button data-character="lulu" class="on">噜噜 · 男孩</button>
@@ -276,6 +382,7 @@
       <div class="mobile-board-head">
         <div class="mobile-character" id="mobileAvatar">
           <img class="mobile-mascot" id="mobileMascot" src="assets/lulu.png" alt="噜噜角色">
+          <div class="mascot-fx" id="mobileMascotFx"></div>
           <button class="mobile-character-toggle" id="mobileCharacterToggle" aria-label="切换角色">↔</button>
         </div>
         <div class="mobile-identity">
@@ -347,19 +454,145 @@
 <div class="toast" id="toast"></div>
 <script>
   const SVG = {
-    pumpkin: `<svg viewBox="0 0 100 100"><path d="M50 23 C48 13 55 8 64 11 C61 18 57 21 51 22Z" fill="url(#lulu-leaf)"/><path d="M50 25 L51 15" stroke="#8b5d2a" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="62" rx="38" ry="29" fill="url(#lulu-p)"/><path d="M39 37 Q32 59 44 88 M61 36 Q68 59 56 88" stroke="#dd7715" stroke-width="3" fill="none" opacity=".65"/><path d="M22 53 Q27 71 44 83" stroke="#ffcd61" stroke-width="3" fill="none" opacity=".5"/><circle cx="37" cy="58" r="3" fill="#783c1b"/><circle cx="63" cy="58" r="3" fill="#783c1b"/><path d="M39 70 Q50 78 61 69" stroke="#87441d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="29" cy="67" r="5" fill="#ffab6c" opacity=".65"/><circle cx="71" cy="67" r="5" fill="#ffab6c" opacity=".65"/></svg>`,
-    carrot: `<svg viewBox="0 0 100 100"><path d="M51 38 C42 30 34 20 40 14 C49 17 53 26 53 38Z M51 37 C51 24 54 12 61 10 C66 18 59 32 52 39Z M51 38 C61 29 69 26 75 30 C69 39 59 41 51 42Z" fill="url(#lulu-g)"/><path d="M53 34 C39 43 19 75 30 87 C43 91 74 65 67 42 Q61 33 53 34Z" fill="url(#lulu-c)"/><path d="M40 57 L47 55 M34 69 L43 66 M50 63 L57 61 M28 77 L36 74" stroke="#d25e18" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M45 43 Q36 53 33 67" stroke="#ffd089" stroke-width="3" fill="none" opacity=".6"/><circle cx="52" cy="48" r="2.5" fill="#98451b"/><circle cx="61" cy="51" r="2.5" fill="#98451b"/><path d="M53 57 Q57 60 61 56" stroke="#97441d" stroke-width="2" fill="none"/></svg>`,
-    strawberry: `<svg viewBox="0 0 100 100"><path d="M50 27 C73 26 78 42 67 65 Q57 91 50 94 Q42 90 33 66 C21 43 28 27 50 27Z" fill="url(#lulu-s)"/><path d="M50 32 Q31 25 38 13 Q50 19 50 30 Q51 18 63 12 Q68 25 50 32Z" fill="url(#lulu-sg)"/><path d="M51 26 L51 15" stroke="#4c8636" stroke-width="5" stroke-linecap="round"/><g fill="#ffd268"><path d="M36 43l2-4 2 4 4 2-4 2-2 4-2-4-4-2z"/><path d="M59 40l1.6-3 1.6 3 3 1.5-3 1.5-1.6 3-1.6-3-3-1.5z"/><path d="M49 60l1.8-3.5 1.8 3.5 3.4 1.8-3.4 1.8-1.8 3.5-1.8-3.5-3.4-1.8z"/><path d="M31 63l1.4-2.8 1.4 2.8 2.8 1.5-2.8 1.5-1.4 2.8-1.4-2.8L29 64.5z"/><path d="M64 61l1.4-2.8 1.4 2.8 2.8 1.5-2.8 1.5-1.4 2.8-1.4-2.8-2.8-1.5z"/></g><circle cx="40" cy="54" r="2.7" fill="#78222b"/><circle cx="59" cy="54" r="2.7" fill="#78222b"/><path d="M45 63 Q50 67 55 63" stroke="#8d2831" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="33" cy="58" r="4" fill="#ff97a1" opacity=".6"/><circle cx="66" cy="58" r="4" fill="#ff97a1" opacity=".6"/></svg>`,
-    corn: `<svg viewBox="0 0 100 100"><path d="M35 22 Q25 33 22 53 Q20 77 38 89 Q34 67 45 43Z" fill="url(#lulu-cg)"/><path d="M65 22 Q75 33 78 53 Q80 77 62 89 Q66 67 55 43Z" fill="url(#lulu-cg)"/><path d="M52 15 Q79 30 73 57 Q70 87 50 93 Q30 87 27 57 Q21 30 48 15Z" fill="url(#lulu-co)"/><g fill="#e8ad16" opacity=".52"><path d="M37 30l8 4-9 4zM52 25l9 5-9 4zM67 33l-7 4 7 4zM30 45l8 4-9 4zM45 42l9 4-9 4zM60 43l8 4-8 4zM72 48l-7 4 7 4zM32 60l8 4-8 4zM46 58l8 4-8 4zM61 59l8 4-8 4zM72 63l-7 4 7 4zM37 76l8 4-8 3zM51 74l8 4-8 4zM64 77l-7 3 7 4z"/></g><path d="M50 17 Q54 9 60 8 Q61 14 53 18Z" fill="#6fa842"/><circle cx="41" cy="56" r="2.6" fill="#8c611b"/><circle cx="59" cy="56" r="2.6" fill="#8c611b"/><path d="M45 64 Q50 68 56 63" stroke="#91601b" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="33" cy="61" r="3.7" fill="#ffdb5d" opacity=".7"/><circle cx="67" cy="61" r="3.7" fill="#ffdb5d" opacity=".7"/></svg>`,
-    blueberry: `<svg viewBox="0 0 100 100"><path d="M50 21 Q59 15 63 22 Q70 15 76 22 L66 30Z" fill="url(#lulu-bg)"/><path d="M50 17 L50 8" stroke="#567638" stroke-width="4" stroke-linecap="round"/><circle cx="49" cy="61" r="38" fill="url(#lulu-b)"/><path d="M49 24 Q36 33 35 51 Q34 73 49 84" stroke="#657ede" stroke-width="3" fill="none" opacity=".5"/><path d="M18 52 Q23 43 33 39" stroke="#d8e8ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="38" cy="58" r="3.5" fill="#162561"/><circle cx="60" cy="58" r="3.5" fill="#162561"/><path d="M40 70 Q49 78 59 69" stroke="#1d2c6b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="29" cy="67" r="4" fill="#9eaff3" opacity=".65"/><circle cx="69" cy="67" r="4" fill="#9eaff3" opacity=".65"/><g fill="#253387"><path d="M49 80l1.6-3.5 1.6 3.5 3.3 1.5-3.3 1.5-1.6 3.5-1.6-3.5-3.3-1.5z"/><path d="M29 74l1.3-3 1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3z"/><path d="M68 75l1.3-3 1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3z"/></g></svg>`,
-    pear: `<svg viewBox="0 0 100 100"><path d="M50 23 Q42 26 43 38 C43 48 25 58 24 74 C24 91 35 96 50 96 C65 96 77 90 76 74 C75 57 57 48 57 38 Q58 26 50 23Z" fill="url(#lulu-pe)"/><path d="M51 29 L52 14" stroke="#80532b" stroke-width="5" stroke-linecap="round"/><path d="M52 21 Q64 14 73 18 Q67 29 53 25Z" fill="#559240"/><path d="M34 63 Q34 76 43 84" stroke="#e9f8b4" stroke-width="4" fill="none" opacity=".65" stroke-linecap="round"/><circle cx="41" cy="65" r="2.8" fill="#446f27"/><circle cx="59" cy="65" r="2.8" fill="#446f27"/><path d="M44 74 Q50 78 56 73" stroke="#4c762a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="32" cy="73" r="4" fill="#c7e772" opacity=".65"/><circle cx="68" cy="73" r="4" fill="#c7e772" opacity=".65"/></svg>`
+    pumpkin: `<svg viewBox="0 0 100 100">
+      <path d="M51 24 C50 11 56 6 64 9" stroke="#7a4c21" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M52 24 C47 13 38 11 32 15 C38 22 45 25 51 24Z" fill="url(#lulu-leaf)"/>
+      <path d="M52 24 C59 12 71 10 78 16 C70 25 60 27 52 24Z" fill="url(#lulu-leaf)"/>
+      <path d="M56 22 Q65 18 71 17" stroke="#b9e278" stroke-width="2" fill="none" stroke-linecap="round" opacity=".75"/>
+      <ellipse cx="32" cy="61" rx="22" ry="27" fill="url(#lulu-p)"/>
+      <ellipse cx="68" cy="61" rx="22" ry="27" fill="url(#lulu-p)"/>
+      <ellipse cx="50" cy="62" rx="24" ry="30" fill="url(#lulu-p)"/>
+      <path d="M35 37 Q28 60 39 87 M65 37 Q72 60 61 87" stroke="#cf5d0d" stroke-width="2.5" fill="none" opacity=".45"/>
+      <ellipse cx="36" cy="44" rx="10" ry="5" transform="rotate(-24 36 44)" fill="#ffe099" opacity=".7"/>
+      <ellipse cx="24" cy="57" rx="4" ry="10" transform="rotate(-10 24 57)" fill="#ffd885" opacity=".45"/>
+      <circle cx="38" cy="60" r="4.2" fill="#592811"/><circle cx="39.4" cy="58.5" r="1.4" fill="#fff"/>
+      <circle cx="62" cy="60" r="4.2" fill="#592811"/><circle cx="63.4" cy="58.5" r="1.4" fill="#fff"/>
+      <path d="M41 72 Q50 80 59 72" stroke="#6c3012" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="29" cy="68" rx="5.5" ry="3.5" fill="#ff9457" opacity=".72"/>
+      <ellipse cx="71" cy="68" rx="5.5" ry="3.5" fill="#ff9457" opacity=".72"/>
+    </svg>`,
+    carrot: `<svg viewBox="0 0 100 100">
+      <path d="M54 34 C44 25 36 14 43 9 C52 12 56 22 56 34Z" fill="url(#lulu-g)"/>
+      <path d="M54 33 C55 19 60 8 68 8 C72 17 64 29 56 35Z" fill="url(#lulu-g)"/>
+      <path d="M55 35 C66 26 76 23 81 29 C74 38 64 40 55 39Z" fill="url(#lulu-g)"/>
+      <path d="M54 32 C37 40 16 74 27 87 C41 94 76 66 69 41 Q64 31 54 32Z" fill="url(#lulu-c)"/>
+      <path d="M42 56 L50 53 M35 68 L44 65 M51 64 L60 61 M30 78 L37 75" stroke="#c84f10" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      <path d="M44 42 Q33 54 30 68" stroke="#ffe1a8" stroke-width="4.5" fill="none" stroke-linecap="round" opacity=".68"/>
+      <circle cx="48" cy="40" r="2.6" fill="#fff" opacity=".75"/>
+      <circle cx="51" cy="51" r="3.6" fill="#63290e"/><circle cx="52.2" cy="49.7" r="1.2" fill="#fff"/>
+      <circle cx="62" cy="55" r="3.6" fill="#63290e"/><circle cx="63.2" cy="53.7" r="1.2" fill="#fff"/>
+      <path d="M51 62 Q56 67 61 61" stroke="#6d2e10" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="45" cy="58" rx="4.2" ry="2.6" fill="#ff966b" opacity=".72"/>
+      <ellipse cx="66" cy="63" rx="4.2" ry="2.6" fill="#ff966b" opacity=".72"/>
+    </svg>`,
+    strawberry: `<svg viewBox="0 0 100 100">
+      <path d="M50 26 C76 25 81 45 68 69 Q58 92 50 95 Q42 92 32 69 C19 45 24 25 50 26Z" fill="url(#lulu-s)"/>
+      <path d="M50 32 Q31 28 24 19 Q38 18 46 25 Q47 12 50 10 Q53 12 54 25 Q62 18 76 19 Q69 28 50 32Z" fill="url(#lulu-sg)"/>
+      <path d="M50 24 L50 11" stroke="#3f7c2f" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="34" cy="42" rx="7" ry="12" transform="rotate(24 34 42)" fill="#ffb3bc" opacity=".52"/>
+      <circle cx="29" cy="36" r="2.6" fill="#fff" opacity=".82"/>
+      <g fill="#ffe17d" opacity=".95">
+        <ellipse cx="34" cy="48" rx="2.1" ry="3.2" transform="rotate(-14 34 48)"/>
+        <ellipse cx="66" cy="47" rx="2.1" ry="3.2" transform="rotate(14 66 47)"/>
+        <ellipse cx="50" cy="41" rx="2" ry="3"/>
+        <ellipse cx="36" cy="70" rx="2" ry="3" transform="rotate(-18 36 70)"/>
+        <ellipse cx="64" cy="70" rx="2" ry="3" transform="rotate(18 64 70)"/>
+        <ellipse cx="50" cy="81" rx="2" ry="3"/>
+      </g>
+      <circle cx="40" cy="56" r="4" fill="#541720"/><circle cx="41.4" cy="54.5" r="1.4" fill="#fff"/>
+      <circle cx="60" cy="56" r="4" fill="#541720"/><circle cx="61.4" cy="54.5" r="1.4" fill="#fff"/>
+      <path d="M44 66 Q50 72 56 66" stroke="#661b26" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="31" cy="63" rx="5" ry="3.2" fill="#ffa3ad" opacity=".78"/>
+      <ellipse cx="69" cy="63" rx="5" ry="3.2" fill="#ffa3ad" opacity=".78"/>
+    </svg>`,
+    corn: `<svg viewBox="0 0 100 100">
+      <path d="M35 28 Q20 40 20 62 Q20 82 40 92 Q34 72 44 48Z" fill="url(#lulu-cg)"/>
+      <path d="M65 28 Q80 40 80 62 Q80 82 60 92 Q66 72 56 48Z" fill="url(#lulu-cg)"/>
+      <path d="M27 52 Q30 70 37 83 M73 52 Q70 70 63 83" stroke="#b5e373" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".65"/>
+      <path d="M50 13 Q78 26 73 57 Q70 87 50 93 Q30 87 27 57 Q22 26 50 13Z" fill="url(#lulu-co)"/>
+      <g fill="#f0aa12" opacity=".48">
+        <rect x="37" y="25" width="9" height="8" rx="4"/><rect x="52" y="25" width="9" height="8" rx="4"/>
+        <rect x="31" y="37" width="10" height="8" rx="4"/><rect x="45" y="37" width="10" height="8" rx="4"/><rect x="59" y="37" width="10" height="8" rx="4"/>
+        <rect x="32" y="72" width="10" height="8" rx="4"/><rect x="45" y="72" width="10" height="8" rx="4"/><rect x="58" y="72" width="10" height="8" rx="4"/>
+        <rect x="40" y="83" width="9" height="6" rx="3"/><rect x="52" y="83" width="9" height="6" rx="3"/>
+      </g>
+      <path d="M36 28 Q31 41 33 52" stroke="#fff8c4" stroke-width="4.5" fill="none" stroke-linecap="round" opacity=".82"/>
+      <path d="M50 16 Q54 7 61 6 Q63 13 54 18Z" fill="#77b643"/>
+      <circle cx="41" cy="56" r="3.8" fill="#5e3e0c"/><circle cx="42.3" cy="54.5" r="1.3" fill="#fff"/>
+      <circle cx="59" cy="56" r="3.8" fill="#5e3e0c"/><circle cx="60.3" cy="54.5" r="1.3" fill="#fff"/>
+      <path d="M44 66 Q50 72 56 66" stroke="#6c4810" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+      <ellipse cx="33" cy="63" rx="4.6" ry="3" fill="#ff9f66" opacity=".68"/>
+      <ellipse cx="67" cy="63" rx="4.6" ry="3" fill="#ff9f66" opacity=".68"/>
+    </svg>`,
+    blueberry: `<svg viewBox="0 0 100 100">
+      <path d="M49 23 C42 12 31 11 26 17 C33 25 41 28 49 23Z" fill="url(#lulu-bg)"/>
+      <path d="M51 23 C58 10 70 10 76 17 C68 26 59 28 51 23Z" fill="url(#lulu-bg)"/>
+      <circle cx="50" cy="60" r="36" fill="url(#lulu-b)"/>
+      <path d="M39 27 L43 20 L48 26 L53 20 L58 26 L62 21 L60 30 Q50 35 39 27Z" fill="#2c3d94"/>
+      <ellipse cx="34" cy="41" rx="9" ry="5.5" transform="rotate(-32 34 41)" fill="#d6e7ff" opacity=".78"/>
+      <circle cx="24" cy="52" r="3" fill="#e8f2ff" opacity=".82"/>
+      <path d="M29 77 Q50 93 72 77" stroke="#283688" stroke-width="4" fill="none" stroke-linecap="round" opacity=".45"/>
+      <circle cx="38" cy="59" r="4.2" fill="#131f57"/><circle cx="39.5" cy="57.4" r="1.5" fill="#fff"/>
+      <circle cx="62" cy="59" r="4.2" fill="#131f57"/><circle cx="63.5" cy="57.4" r="1.5" fill="#fff"/>
+      <path d="M43 70 Q50 77 57 70" stroke="#182563" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="29" cy="67" rx="5.2" ry="3.2" fill="#c9b6ff" opacity=".68"/>
+      <ellipse cx="71" cy="67" rx="5.2" ry="3.2" fill="#c9b6ff" opacity=".68"/>
+      <path d="M74 37l1.6-3.5 1.6 3.5 3.4 1.5-3.4 1.5-1.6 3.5-1.6-3.5-3.4-1.5z" fill="#e4f0ff" opacity=".9"/>
+    </svg>`,
+    pear: `<svg viewBox="0 0 100 100">
+      <path d="M51 28 Q52 16 56 11" stroke="#7c4f24" stroke-width="5.2" fill="none" stroke-linecap="round"/>
+      <path d="M52 21 C61 11 73 11 79 18 C71 28 60 28 52 21Z" fill="#5da642"/>
+      <path d="M56 21 Q65 18 73 18" stroke="#b6eb85" stroke-width="2" fill="none" stroke-linecap="round" opacity=".78"/>
+      <path d="M50 23 C41 25 40 36 39 43 C34 50 22 59 23 75 C24 91 36 96 50 96 C64 96 76 91 77 75 C78 59 66 50 61 43 C60 36 59 25 50 23Z" fill="url(#lulu-pe)"/>
+      <ellipse cx="36" cy="62" rx="6" ry="12" transform="rotate(14 36 62)" fill="#f4ffd0" opacity=".72"/>
+      <circle cx="38" cy="48" r="2.8" fill="#fff" opacity=".82"/>
+      <circle cx="40" cy="65" r="4" fill="#32571a"/><circle cx="41.4" cy="63.5" r="1.4" fill="#fff"/>
+      <circle cx="60" cy="65" r="4" fill="#32571a"/><circle cx="61.4" cy="63.5" r="1.4" fill="#fff"/>
+      <path d="M44 75 Q50 81 56 75" stroke="#3c6620" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="31" cy="72" rx="5" ry="3.2" fill="#f7a88f" opacity=".68"/>
+      <ellipse cx="69" cy="72" rx="5" ry="3.2" fill="#f7a88f" opacity=".68"/>
+    </svg>`,
+    rainbow: `<svg viewBox="0 0 100 100">
+      <circle cx="50" cy="52" r="38" fill="url(#lulu-rb)"/>
+      <circle cx="50" cy="52" r="30" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-dasharray="6 6"/>
+      <path d="M50 18 L55 34 L72 34 L58 44 L63 60 L50 50 L37 60 L42 44 L28 34 L45 34 Z" fill="#fffdf0" opacity=".92"/>
+      <ellipse cx="34" cy="34" rx="10" ry="5.5" transform="rotate(-32 34 34)" fill="#fff" opacity=".78"/>
+      <circle cx="38" cy="57" r="3.8" fill="#46205d"/><circle cx="39.3" cy="55.5" r="1.3" fill="#fff"/>
+      <circle cx="62" cy="57" r="3.8" fill="#46205d"/><circle cx="63.3" cy="55.5" r="1.3" fill="#fff"/>
+      <path d="M43 68 Q50 75 57 68" stroke="#53256e" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="29" cy="65" rx="5" ry="3" fill="#ffc2ea" opacity=".82"/>
+      <ellipse cx="71" cy="65" rx="5" ry="3" fill="#ffc2ea" opacity=".82"/>
+    </svg>`
   };
   const CHARACTERS = {
-    lulu: { name:"噜噜", img:"assets/lulu.png", phrase:["加油摘南瓜呀！","嘿！这一下漂亮！","再多摘几个吧！","噜噜能量满格！"] },
-    lumei: { name:"噜妹", img:"assets/lumei.png", phrase:["一起摘果果吧！","哇，好厉害！","噜妹给你加油！","再连一个好不好？"] }
+    lulu: {
+      name:"噜噜",
+      bg:"#ffffff",
+      img:"assets/lulu.png",
+      sprites:{ idle:"assets/lulu.png", happy:"assets/lulu-happy.jpg", excited:"assets/lulu-excited.jpg", oops:"assets/lulu-oops.jpg" },
+      phrase:["加油摘南瓜呀！","嘿！这一下漂亮！","再多摘几个吧！","噜噜能量满格！"],
+      happy:["嘿嘿，摘到啦！","真不错呀～","继续加油哦！","好甜的果果！"],
+      excited:["哇塞！太厉害啦！","噜噜开心得跳起来！","连击超棒的！","闪闪发光大丰收！"],
+      oops:["这个方向没有连成三个哦～","咦？换个位置试试看～","差一点点啦～"]
+    },
+    lumei: {
+      name:"噜妹",
+      bg:"#fbead9",
+      img:"assets/lumei.png",
+      sprites:{ idle:"assets/lumei.png", happy:"assets/lumei-happy.jpg", excited:"assets/lumei-excited.jpg", oops:"assets/lumei-oops.jpg" },
+      phrase:["一起摘果果吧！","哇，好厉害！","噜妹给你加油！","再连一个好不好？"],
+      happy:["耶！收下果果～","好开心呀！","真甜真漂亮！","你好棒呀～"],
+      excited:["哇哦！超级厉害！","噜妹要起飞啦！","连击太甜啦！","满满幸福感！"],
+      oops:["这个方向没有连成三个哦～","啊哦，再找找看嘛～","没关系，换一个试试～"]
+    }
   };
+  function preloadCharacterSprites() {
+    Object.values(CHARACTERS).forEach(ch => {
+      Object.values(ch.sprites).forEach(src => { const img = new Image(); img.src = src; });
+    });
+  }
   const TYPES = ["pumpkin","carrot","strawberry","corn","blueberry","pear"];
-  const TYPE_NAMES = { pumpkin:"南瓜", carrot:"胡萝卜", strawberry:"草莓", corn:"玉米", blueberry:"蓝莓", pear:"青梨" };
+  const TYPE_NAMES = { pumpkin:"南瓜", carrot:"胡萝卜", strawberry:"草莓", corn:"玉米", blueberry:"蓝莓", pear:"青梨", rainbow:"彩虹星" };
   const LEVELS = [
     { name:"南瓜小丰收", moves:24, goals:{pumpkin:12}, mission:"摘下 12 个南瓜" },
     { name:"莓莓甜甜圈", moves:25, goals:{strawberry:16}, mission:"摘下 16 颗草莓" },
@@ -373,7 +606,7 @@
   fxLayer.className = "fx-layer";
   boardEl.appendChild(fxLayer);
   const $ = id => document.getElementById(id);
-  let board = [], size = 8, cell = 0, selected = null, busy = false;
+  let board = [], specials = [], size = 8, cell = 0, selected = null, busy = false;
   let swipe = null;
   let pointerClick = null;
   let swapping = false;
@@ -398,20 +631,98 @@
   const key = (r,c) => r * size + c;
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
+  let moodTimer = 0;
+  function applyCharacterBg() {
+    const bg = CHARACTERS[character].bg;
+    $("mascotFrame").style.background = bg;
+    const mob = $("mobileAvatar");
+    if (mob) mob.style.background = bg;
+  }
+  function spawnMascotSparks(mood) {
+    const emojis = mood === "excited" ? ["✨","🌟","💖","🎃","🎉"] : (mood === "happy" ? ["✨","🧡","🌸"] : ["❓","💧"]);
+    const count = mood === "excited" ? 7 : (mood === "happy" ? 3 : 1);
+    ["mascotFx", "mobileMascotFx"].forEach(id => {
+      const box = $(id);
+      if (!box) return;
+      const isMobile = id === "mobileMascotFx";
+      const n = isMobile ? Math.min(count, 4) : count;
+      for (let i=0; i<n; i++) {
+        const s = document.createElement("span");
+        const side = i % 2 === 0 ? -1 : 1;
+        s.className = "mascot-spark";
+        s.textContent = emojis[i % emojis.length];
+        // 从两侧外围飘出，尽量不遮挡角色五官
+        s.style.left = (side < 0 ? (10 + Math.random() * 14) : (76 + Math.random() * 14)) + "%";
+        s.style.top = (isMobile ? (24 + Math.random() * 28) : (18 + Math.random() * 26)) + "%";
+        s.style.fontSize = (isMobile ? 12 : (mood === "excited" ? 19 : 15)) + "px";
+        const driftX = side * (isMobile ? (10 + Math.random() * 12) : (14 + Math.random() * 20));
+        s.style.setProperty("--mx", `${driftX}px`);
+        s.style.setProperty("--my", `${-(isMobile ? 22 : (mood === "excited" ? 56 : 40)) - Math.random() * 18}px`);
+        box.appendChild(s);
+        setTimeout(() => s.remove(), 920);
+      }
+    });
+  }
+  function reactCharacter(mood="idle", customText=null, duration=null) {
+    clearTimeout(moodTimer);
+    const ch = CHARACTERS[character];
+    const src = ch.sprites[mood] || ch.sprites.idle;
+    const deskImg = $("mascot"), mobImg = $("mobileMascot");
+    const frame = $("mascotFrame"), mobWrap = $("mobileAvatar");
+    const speech = $("speech"), mobSpeech = $("mobileSpeech");
+
+    if (deskImg && deskImg.getAttribute("src") !== src) deskImg.src = src;
+    if (mobImg && mobImg.getAttribute("src") !== src) mobImg.src = src;
+    applyCharacterBg();
+
+    [deskImg, mobImg].forEach(img => {
+      if (!img) return;
+      img.classList.remove("mood-happy", "mood-excited", "mood-oops", "jump", "ooops");
+      if (mood !== "idle") {
+        void img.offsetWidth;
+        img.classList.add(`mood-${mood}`);
+      }
+    });
+    frame?.classList.remove("glow-happy", "glow-excited");
+    if (mood === "happy") frame?.classList.add("glow-happy");
+    if (mood === "excited") frame?.classList.add("glow-excited");
+    mobWrap?.classList.toggle("glow-excited", mood === "excited");
+
+    const text = customText || (mood === "idle" ? ch.phrase[0] : (ch[mood] || ch.phrase)[Math.floor(Math.random() * (ch[mood] || ch.phrase).length)]);
+    if (mood !== "idle") {
+      say(text, duration && duration > 0 ? duration : 1500, mood);
+      spawnMascotSparks(mood);
+    } else if (customText) {
+      say(customText, 1800, "idle");
+    } else {
+      speech.classList.remove("mood-happy", "mood-excited", "mood-oops");
+      speech.textContent = ch.phrase[0];
+      mobSpeech.textContent = ch.phrase[0];
+    }
+
+    const waitMs = duration !== null ? duration : (mood === "excited" ? 1750 : (mood === "happy" ? 1350 : (mood === "oops" ? 1150 : 0)));
+    if (mood !== "idle" && waitMs > 0) {
+      moodTimer = setTimeout(() => reactCharacter("idle"), waitMs);
+    }
+  }
+
   function setCharacter(name, showMessage=true) {
     name = CHARACTERS[name] ? name : "lulu";
     const frame = $("mascotFrame"), image = $("mascot");
     if (name === character && image.getAttribute("src")) {
       document.querySelectorAll("[data-character]").forEach(btn => btn.classList.toggle("on", btn.dataset.character === character));
+      applyCharacterBg();
       return;
     }
     character = name;
+    clearTimeout(moodTimer);
     document.querySelectorAll("[data-character]").forEach(btn => btn.classList.toggle("on", btn.dataset.character === character));
     $("mobileMascot").src = CHARACTERS[character].img;
     $("mobileMascot").alt = CHARACTERS[character].name;
     $("mobileCharacterName").textContent = CHARACTERS[character].name;
     document.querySelector(".mobile-character-description").textContent = character==="lulu"?"南瓜园的小小采摘员":"果篮里的甜心小帮手";
-    frame.classList.remove("switching","arriving");
+    applyCharacterBg();
+    frame.classList.remove("switching","arriving","glow-happy","glow-excited");
     void frame.offsetWidth;
     frame.classList.add("switching");
     clearTimeout(setCharacter.timer);
@@ -422,18 +733,23 @@
       void frame.offsetWidth;
       frame.classList.add("arriving");
       arrivingTimer = setTimeout(() => frame.classList.remove("arriving"), 420);
-      if (showMessage) say(CHARACTERS[character].phrase[Math.floor(Math.random() * CHARACTERS[character].phrase.length)]);
+      if (showMessage) reactCharacter("happy", CHARACTERS[character].phrase[Math.floor(Math.random() * CHARACTERS[character].phrase.length)], 1300);
       if (started) localStorage.setItem("lulu-character", character);
     }, 150);
   }
-  function say(text, duration=1800) {
+  function say(text, duration=1800, mood="idle") {
     const el = $("speech");
     el.textContent = text;
+    el.classList.remove("mood-happy", "mood-excited", "mood-oops");
+    if (mood !== "idle") el.classList.add(`mood-${mood}`);
     el.style.animation = "none";
     void el.offsetWidth;
     el.style.animation = "";
     clearTimeout(say.timer);
-    say.timer = setTimeout(() => el.textContent = CHARACTERS[character].phrase[0], duration);
+    say.timer = setTimeout(() => {
+      el.textContent = CHARACTERS[character].phrase[0];
+      el.classList.remove("mood-happy", "mood-excited", "mood-oops");
+    }, duration);
     const mobileSpeech = $("mobileSpeech");
     mobileSpeech.textContent = text;
     clearTimeout(say.mobileTimer);
@@ -444,7 +760,12 @@
     clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
+  function resetSpecials() {
+    specials = Array.from({ length: size }, () => Array(size).fill(null));
+  }
+
   function makeBoard() {
+    resetSpecials();
     let attempts = 0;
     do {
       attempts++;
@@ -504,9 +825,10 @@
     }
   }
 
-  // 原子交换 board、tileGrid 以及 DOM dataset，保证数据与视图绝对一致
+  // 原子交换 board、specials、tileGrid 以及 DOM dataset，保证数据与视图绝对一致
   function swapGridData(r1, c1, r2, c2) {
     [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+    [specials[r1][c1], specials[r2][c2]] = [specials[r2][c2], specials[r1][c1]];
     const t1 = tileGrid[r1]?.[c1] || null;
     const t2 = tileGrid[r2]?.[c2] || null;
     tileGrid[r1][c1] = t2;
@@ -516,13 +838,32 @@
     return [t1, t2];
   }
 
-  function createTile(type, r, c) {
+  function applyTileAppearance(tile, type, special) {
+    tile.dataset.type = type;
+    tile.classList.remove("special-h", "special-v", "special-rainbow");
+    if (special === "h") tile.classList.add("special-h");
+    else if (special === "v") tile.classList.add("special-v");
+    else if (special === "rainbow" || type === "rainbow") tile.classList.add("special-rainbow");
+    const svgKey = (special === "rainbow" || type === "rainbow") ? "rainbow" : type;
+    const label = special === "h" ? `${TYPE_NAMES[type]}（横向闪电）`
+      : special === "v" ? `${TYPE_NAMES[type]}（纵向闪电）`
+      : svgKey === "rainbow" ? "彩虹星"
+      : TYPE_NAMES[type];
+    const fruit = tile.querySelector(".fruit");
+    if (fruit) {
+      fruit.setAttribute("title", label);
+      fruit.setAttribute("aria-label", label);
+      fruit.innerHTML = SVG[svgKey];
+    }
+  }
+
+  function createTile(type, r, c, special=null) {
     const tile = document.createElement("div");
     tile.className = "tile";
-    tile.dataset.type = type;
     tile.dataset.row = r;
     tile.dataset.col = c;
-    tile.innerHTML = `<div class="fruit" title="${TYPE_NAMES[type]}" aria-label="${TYPE_NAMES[type]}">${SVG[type]}</div>`;
+    tile.innerHTML = `<div class="fruit"></div>`;
+    applyTileAppearance(tile, type, special);
     tileLayer.appendChild(tile);
     if (!tileGrid[r]) tileGrid[r] = Array(size).fill(null);
     tileGrid[r][c] = tile;
@@ -534,27 +875,47 @@
     tileGrid.length = 0;
     for (let r=0; r<size; r++) tileGrid[r] = Array(size).fill(null);
     tileLayer.innerHTML = "";
-    board.forEach((row, r) => row.forEach((type, c) => createTile(type, r, c)));
+    board.forEach((row, r) => row.forEach((type, c) => createTile(type, r, c, specials[r]?.[c] || null)));
     layout();
   }
 
-  function findMatches() {
-    const marked = new Set();
+  function findMatchGroups() {
+    const groups = [];
     for (let r=0; r<size; r++) {
       let start = 0;
       for (let c=1; c<=size; c++) {
-        if (c<size && board[r][c] && board[r][c]===board[r][start]) continue;
-        if (c-start>=3 && board[r][start]) for (let x=start; x<c; x++) marked.add(key(r,x));
+        const cur = c < size ? board[r][c] : null;
+        const head = board[r][start];
+        if (c < size && cur && cur !== "rainbow" && cur === head) continue;
+        if (c - start >= 3 && head && head !== "rainbow") {
+          const cells = [];
+          for (let x=start; x<c; x++) cells.push([r, x]);
+          groups.push({ dir:"h", type:head, cells });
+        }
         start = c;
       }
     }
     for (let c=0; c<size; c++) {
       let start = 0;
       for (let r=1; r<=size; r++) {
-        if (r<size && board[r][c] && board[r][c]===board[start][c]) continue;
-        if (r-start>=3 && board[start][c]) for (let y=start; y<r; y++) marked.add(key(y,c));
+        const cur = r < size ? board[r][c] : null;
+        const head = board[start][c];
+        if (r < size && cur && cur !== "rainbow" && cur === head) continue;
+        if (r - start >= 3 && head && head !== "rainbow") {
+          const cells = [];
+          for (let y=start; y<r; y++) cells.push([y, c]);
+          groups.push({ dir:"v", type:head, cells });
+        }
         start = r;
       }
+    }
+    return groups;
+  }
+
+  function findMatches() {
+    const marked = new Set();
+    for (const g of findMatchGroups()) {
+      for (const [r, c] of g.cells) marked.add(key(r, c));
     }
     return marked;
   }
@@ -562,16 +923,21 @@
   function findMoves() {
     const found = [];
     for (let r=0; r<size; r++) for (let c=0; c<size; c++) {
-      if (c<size-1) {
-        [board[r][c], board[r][c+1]] = [board[r][c+1], board[r][c]];
-        if (findMatches().size) found.push([r,c,r,c+1]);
-        [board[r][c], board[r][c+1]] = [board[r][c+1], board[r][c]];
-      }
-      if (r<size-1) {
-        [board[r][c], board[r+1][c]] = [board[r+1][c], board[r][c]];
-        if (findMatches().size) found.push([r,c,r+1,c]);
-        [board[r][c], board[r+1][c]] = [board[r+1][c], board[r][c]];
-      }
+      const checkPair = (r2, c2) => {
+        if (board[r][c] === "rainbow" || board[r2][c2] === "rainbow") {
+          found.push([r, c, r2, c2]);
+          return;
+        }
+        if (specials[r]?.[c] && specials[r2]?.[c2]) {
+          found.push([r, c, r2, c2]);
+          return;
+        }
+        [board[r][c], board[r2][c2]] = [board[r2][c2], board[r][c]];
+        if (findMatches().size) found.push([r, c, r2, c2]);
+        [board[r][c], board[r2][c2]] = [board[r2][c2], board[r][c]];
+      };
+      if (c < size - 1) checkPair(r, c + 1);
+      if (r < size - 1) checkPair(r + 1, c);
     }
     return found;
   }
@@ -595,20 +961,28 @@
       t2?.classList.remove("swapping");
     }
 
-    if (!findMatches().size) {
+    const s1 = specials[r1]?.[c1] || null;
+    const s2 = specials[r2]?.[c2] || null;
+    const isRainbowCombo = s1 === "rainbow" || s2 === "rainbow" || board[r1][c1] === "rainbow" || board[r2][c2] === "rainbow";
+    const isStripeCombo = (s1 === "h" || s1 === "v") && (s2 === "h" || s2 === "v");
+
+    if (!isRainbowCombo && !isStripeCombo && !findMatches().size) {
       // 回滚到交换前的状态（t1 现在在 (r2,c2)，t2 在 (r1,c1)）
       const [backA, backB] = swapGridData(r2, c2, r1, c1);
       if (backA) { backA.classList.add("swapping"); setTileVisual(backA, r1, c1); }
       if (backB) { backB.classList.add("swapping"); setTileVisual(backB, r2, c2); }
       playSound("bad");
-      $("mascot").classList.add("ooops");
-      setTimeout(() => $("mascot").classList.remove("ooops"), 500);
-      say("这个方向没有连成三个哦～");
+      reactCharacter("oops", "这个方向没有连成三个哦～", 1200);
       await sleep(175);
       if (token !== runToken) return;
-      [backA, backB].forEach(t => {
-        t?.classList.remove("swapping");
-        t?.classList.add("bad");
+      [backA, backB].forEach((t, idx) => {
+        if (!t) return;
+        const rr = idx === 0 ? r1 : r2;
+        const cc = idx === 0 ? c1 : c2;
+        t.style.setProperty("--bad-x", (cc * cell) + "px");
+        t.style.setProperty("--bad-y", (rr * cell) + "px");
+        t.classList.remove("swapping");
+        t.classList.add("bad");
       });
       showInvalidFeedback(r1, c1, r2, c2);
       await sleep(220);
@@ -625,7 +999,11 @@
     moves = Math.max(0, moves - 1);
     updateStats();
     playSound("swap");
-    await resolveMatches(token);
+    if (isRainbowCombo || isStripeCombo) {
+      await resolveSpecialSwap(a, b, token);
+    } else {
+      await resolveMatches(token, [a, b]);
+    }
     if (token === runToken && !busy) checkFinish();
   }
 
@@ -646,32 +1024,260 @@
     setTimeout(() => label.remove(), 620);
   }
 
-  async function resolveMatches(token=runToken) {
-    let cascade = 0;
-    while (token === runToken) {
-      const matches = findMatches();
-      if (!matches.size) break;
-      cascade++;
-      playSound("pop");
-      const points = matches.size * 10 * cascade;
-      const center = [...matches][Math.floor(matches.size/2)];
-      addScore(points, Math.floor(center/size), center%size, cascade);
-      matches.forEach(k => {
-        const r = Math.floor(k/size), c = k%size;
-        const type = board[r][c];
-        collected[type] = (collected[type]||0) + 1;
-        const tile = tileAt(r, c);
-        if (tile) {
-          tile.classList.add("pop");
-          particles(tile, type);
+  function shakeBoard(cascade=1) {
+    const wrap = document.querySelector(".board-wrap");
+    if (!wrap) return;
+    wrap.classList.remove("shake-sm", "shake-md", "shake-lg");
+    void wrap.offsetWidth;
+    const cls = cascade >= 3 ? "shake-lg" : (cascade === 2 ? "shake-md" : "shake-sm");
+    wrap.classList.add(cls);
+    clearTimeout(shakeBoard.timer);
+    shakeBoard.timer = setTimeout(() => wrap.classList.remove("shake-sm", "shake-md", "shake-lg"), 300);
+  }
+
+  function burstRing(r, c, type) {
+    const colors = { pumpkin:"#ff9f2e", carrot:"#ff822e", strawberry:"#ff5272", corn:"#ffd426", blueberry:"#6c8ff2", pear:"#92d444" };
+    const ring = document.createElement("i");
+    ring.className = "burst-ring";
+    ring.style.left = (c + .5) * cell + "px";
+    ring.style.top = (r + .5) * cell + "px";
+    ring.style.setProperty("--ring-color", colors[type] || "#ffad33");
+    fxLayer.appendChild(ring);
+    setTimeout(() => ring.remove(), 400);
+  }
+
+  function showBeam(dir, index) {
+    const beam = document.createElement("div");
+    beam.className = dir === "h" ? "beam-h" : "beam-v";
+    if (dir === "h") beam.style.top = (index + .5) * cell + "px";
+    else beam.style.left = (index + .5) * cell + "px";
+    fxLayer.appendChild(beam);
+    setTimeout(() => beam.remove(), 360);
+  }
+
+  function showRainbowRay(r1, c1, r2, c2) {
+    const x1 = (c1 + .5) * cell, y1 = (r1 + .5) * cell;
+    const x2 = (c2 + .5) * cell, y2 = (r2 + .5) * cell;
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+    const ray = document.createElement("div");
+    ray.className = "rainbow-ray";
+    ray.style.left = x1 + "px";
+    ray.style.top = (y1 - 2.5) + "px";
+    ray.style.width = dist + "px";
+    ray.style.transform = `rotate(${angle}deg)`;
+    fxLayer.appendChild(ray);
+    setTimeout(() => ray.remove(), 360);
+  }
+
+  function mostCommonType() {
+    const counts = {};
+    for (let r=0; r<size; r++) for (let c=0; c<size; c++) {
+      const t = board[r][c];
+      if (t && t !== "rainbow") counts[t] = (counts[t] || 0) + 1;
+    }
+    let best = TYPES[0], bestN = -1;
+    for (const [t, n] of Object.entries(counts)) if (n > bestN) { best = t; bestN = n; }
+    return best;
+  }
+
+  // BFS 连锁展开特殊果实（条纹整行/列、彩虹全盘同色），防止死循环
+  function expandSpecialClears(initialSet, skipKeys=new Set()) {
+    const toClear = new Set(initialSet);
+    const queue = [...initialSet];
+    const triggered = new Set();
+    let hitSpecial = false;
+
+    while (queue.length) {
+      const k = queue.shift();
+      if (triggered.has(k) || skipKeys.has(k)) continue;
+      const r = Math.floor(k / size), c = k % size;
+      const sp = specials[r]?.[c] || null;
+      if (!sp) continue;
+      triggered.add(k);
+      hitSpecial = true;
+
+      if (sp === "h") {
+        showBeam("h", r);
+        for (let cc=0; cc<size; cc++) {
+          const nk = key(r, cc);
+          if (!toClear.has(nk) && !skipKeys.has(nk)) { toClear.add(nk); queue.push(nk); }
         }
-      });
-      if (cascade > 1) showCombo(cascade);
-      updateStats();
-      updateTargets();
-      await sleep(175);
-      if (token !== runToken) return;
-      await collapseBoard(matches, token);
+      } else if (sp === "v") {
+        showBeam("v", c);
+        for (let rr=0; rr<size; rr++) {
+          const nk = key(rr, c);
+          if (!toClear.has(nk) && !skipKeys.has(nk)) { toClear.add(nk); queue.push(nk); }
+        }
+      } else if (sp === "rainbow") {
+        const targetType = mostCommonType();
+        for (let rr=0; rr<size; rr++) for (let cc=0; cc<size; cc++) {
+          if (board[rr][cc] === targetType) {
+            const nk = key(rr, cc);
+            showRainbowRay(r, c, rr, cc);
+            if (!toClear.has(nk) && !skipKeys.has(nk)) { toClear.add(nk); queue.push(nk); }
+          }
+        }
+      }
+    }
+    return { toClear, hitSpecial };
+  }
+
+  function showSpecialBadge(text, lv=4) {
+    const el = document.createElement("div");
+    el.className = `combo combo-${lv}`;
+    el.textContent = text;
+    fxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 920);
+  }
+
+  async function clearAndCollapse(clearSet, spawnPlan, cascade, token, bannerText=null) {
+    const crKey = [...clearSet][Math.floor(clearSet.size / 2)];
+    const cr = Math.floor(crKey / size), cc = crKey % size;
+    const points = clearSet.size * 10 * cascade + (spawnPlan.size ? 30 : 0);
+    playSound("pop", cascade);
+    shakeBoard(bannerText ? 3 : cascade);
+    addScore(points, cr, cc, cascade);
+    burstRing(cr, cc, board[cr][cc]);
+    if (bannerText) {
+      showSpecialBadge(bannerText, 5);
+      reactCharacter("excited", bannerText.replace(/[⚡🌈]\s*/g, "").trim());
+    } else if (cascade > 1) {
+      showCombo(cascade);
+      reactCharacter("excited", cascade >= 3 ? `太牛啦！${cascade} 连击！` : null);
+    } else {
+      reactCharacter("happy");
+    }
+
+    clearSet.forEach(k => {
+      if (spawnPlan.has(k)) return;
+      const r = Math.floor(k / size), c = k % size;
+      const type = board[r][c];
+      if (type && type !== "rainbow") collected[type] = (collected[type] || 0) + 1;
+      const tile = tileAt(r, c);
+      if (tile) {
+        tile.classList.add("pop");
+        particles(tile, type === "rainbow" ? "corn" : type);
+      }
+    });
+
+    // 原地升级新生成的特殊果实（不销毁）
+    for (const [k, info] of spawnPlan.entries()) {
+      const r = Math.floor(k / size), c = k % size;
+      const oldType = board[r][c];
+      if (oldType && oldType !== "rainbow") collected[oldType] = (collected[oldType] || 0) + 1;
+      board[r][c] = info.special === "rainbow" ? "rainbow" : info.type;
+      specials[r][c] = info.special;
+      const tile = tileAt(r, c);
+      if (tile) {
+        applyTileAppearance(tile, board[r][c], info.special);
+        tile.classList.remove("spawn-special");
+        void tile.offsetWidth;
+        tile.classList.add("spawn-special");
+        setTimeout(() => tile.classList.remove("spawn-special"), 400);
+        particles(tile, info.special === "rainbow" ? "strawberry" : info.type);
+      }
+    }
+
+    updateStats();
+    updateTargets();
+    await sleep(195);
+    if (token !== runToken) return;
+    const actuallyRemove = new Set([...clearSet].filter(k => !spawnPlan.has(k)));
+    await collapseBoard(actuallyRemove, token);
+  }
+
+  async function resolveSpecialSwap(a, b, token=runToken) {
+    const [r1,c1] = a, [r2,c2] = b;
+    const s1 = specials[r1]?.[c1] || null;
+    const s2 = specials[r2]?.[c2] || null;
+    const isRb1 = s1 === "rainbow" || board[r1][c1] === "rainbow";
+    const isRb2 = s2 === "rainbow" || board[r2][c2] === "rainbow";
+    const initial = new Set([key(r1,c1), key(r2,c2)]);
+    let banner = "⚡ 闪电连爆！";
+
+    if (isRb1 && isRb2) {
+      banner = "🌈 彩虹清屏！";
+      for (let r=0; r<size; r++) for (let c=0; c<size; c++) initial.add(key(r, c));
+    } else if (isRb1 || isRb2) {
+      const rbPos = isRb1 ? [r1,c1] : [r2,c2];
+      const otherPos = isRb1 ? [r2,c2] : [r1,c1];
+      const targetType = board[otherPos[0]][otherPos[1]];
+      const otherSpecial = specials[otherPos[0]][otherPos[1]];
+      banner = otherSpecial ? "🌈 彩虹风暴！" : "🌈 全盘同色消除！";
+      specials[rbPos[0]][rbPos[1]] = null;
+      for (let r=0; r<size; r++) for (let c=0; c<size; c++) {
+        if (board[r][c] === targetType) {
+          showRainbowRay(rbPos[0], rbPos[1], r, c);
+          if (otherSpecial === "h" || otherSpecial === "v") {
+            specials[r][c] = Math.random() < .5 ? "h" : "v";
+            const t = tileAt(r, c);
+            if (t) applyTileAppearance(t, targetType, specials[r][c]);
+          }
+          initial.add(key(r, c));
+        }
+      }
+    } else {
+      // 双条纹组合：触发十字爆破
+      banner = "⚡ 十字大爆破！";
+      specials[r1][c1] = null;
+      specials[r2][c2] = null;
+      showBeam("h", r2);
+      showBeam("v", c2);
+      for (let i=0; i<size; i++) {
+        initial.add(key(r2, i));
+        initial.add(key(i, c2));
+      }
+    }
+
+    const { toClear } = expandSpecialClears(initial);
+    await clearAndCollapse(toClear, new Map(), 1, token, banner);
+    if (token !== runToken) return;
+    await resolveMatches(token, null, 1);
+  }
+
+  async function resolveMatches(token=runToken, swapPair=null, baseCascade=0) {
+    let cascade = baseCascade;
+    const swapKeys = new Set(swapPair ? swapPair.map(([r,c]) => key(r,c)) : []);
+    while (token === runToken) {
+      const groups = findMatchGroups();
+      if (!groups.length) break;
+      cascade++;
+      const matchedSet = new Set();
+      const spawnPlan = new Map();
+      const cellCount = new Map();
+      for (const g of groups) {
+        for (const [r,c] of g.cells) {
+          const k = key(r,c);
+          matchedSet.add(k);
+          cellCount.set(k, (cellCount.get(k) || 0) + 1);
+        }
+      }
+
+      // 判定 5 连彩虹果 / 4 连条纹炸弹
+      for (const g of groups) {
+        if (g.cells.length < 4) continue;
+        let pick = g.cells.find(([r,c]) => swapKeys.has(key(r,c)));
+        if (!pick) pick = g.cells.find(([r,c]) => (cellCount.get(key(r,c)) || 0) > 1);
+        if (!pick) pick = g.cells[Math.floor(g.cells.length / 2)];
+        const pk = key(pick[0], pick[1]);
+        const newSp = g.cells.length >= 5 ? "rainbow" : g.dir;
+        const existing = spawnPlan.get(pk);
+        if (!existing || newSp === "rainbow") {
+          spawnPlan.set(pk, { type: g.type, special: newSp });
+        }
+      }
+
+      const { toClear, hitSpecial } = expandSpecialClears(matchedSet, new Set(spawnPlan.keys()));
+      let banner = null;
+      if (spawnPlan.size) {
+        const hasRb = [...spawnPlan.values()].some(v => v.special === "rainbow");
+        banner = hasRb ? "🌈 生成彩虹星！" : "⚡ 生成闪电果！";
+      } else if (hitSpecial) {
+        banner = "⚡ 闪电连爆！";
+      }
+      await clearAndCollapse(toClear, spawnPlan, cascade, token, banner);
+      swapKeys.clear();
       if (token !== runToken) return;
     }
     if (token !== runToken) return;
@@ -699,6 +1305,7 @@
       if (oldTile) oldTile.remove();
       tileGrid[r][c] = null;
       board[r][c] = null;
+      specials[r][c] = null;
     }
 
     let maxDuration = 220;
@@ -710,6 +1317,8 @@
         if (write !== r) {
           board[write][c] = board[r][c];
           board[r][c] = null;
+          specials[write][c] = specials[r][c];
+          specials[r][c] = null;
           tileGrid[write][c] = tile;
           tileGrid[r][c] = null;
           if (tile) {
@@ -727,8 +1336,9 @@
       for (let r=write; r>=0; r--) {
         const type = randomType();
         board[r][c] = type;
+        specials[r][c] = null;
         const startRow = r - spawnCount;
-        const tile = createTile(type, r, c);
+        const tile = createTile(type, r, c, null);
         tile.style.transition = "none";
         tile.style.transform = `translate3d(${c*cell}px,${startRow*cell}px,0)`;
         tile.classList.add("spawning");
@@ -754,19 +1364,28 @@
       item.tile.classList.remove("falling", "spawning");
       item.tile.style.transition = "";
       setTileVisual(item.tile, item.r, item.c);
+      item.tile.classList.add("landed");
     }
+    setTimeout(() => {
+      for (const item of toMove) item.tile.classList.remove("landed");
+    }, 240);
     animating = false;
   }
 
   function shuffleBoard() {
     let ok = false;
     for (let attempt=0; attempt<80; attempt++) {
-      const flat = board.flat();
+      const flat = [];
+      for (let r=0; r<size; r++) for (let c=0; c<size; c++) flat.push({ t: board[r][c], s: specials[r]?.[c] || null });
       for (let i=flat.length-1; i>0; i--) {
         const j = Math.floor(Math.random()*(i+1));
         [flat[i], flat[j]] = [flat[j], flat[i]];
       }
-      for (let i=0; i<flat.length; i++) board[Math.floor(i/size)][i%size] = flat[i];
+      for (let i=0; i<flat.length; i++) {
+        const r = Math.floor(i/size), c = i%size;
+        board[r][c] = flat[i].t;
+        specials[r][c] = flat[i].s;
+      }
       if (!findMatches().size && findMoves().length) {
         ok = true;
         break;
@@ -782,12 +1401,12 @@
     score += points;
     updateStats();
     const float = document.createElement("div");
-    float.className = "float-score";
-    float.textContent = `+${points}${cascade>1?" ×"+cascade:""}`;
+    float.className = "float-score" + (cascade > 1 ? " is-combo" : "");
+    float.textContent = `+${points}${cascade>1?" · ×"+cascade:""}`;
     float.style.left = (c+.5)*cell + "px";
     float.style.top = (r+.3)*cell + "px";
     fxLayer.appendChild(float);
-    setTimeout(() => float.remove(), 700);
+    setTimeout(() => float.remove(), 780);
     const delta = $("scoreDelta");
     delta.textContent = `+${points}`;
     delta.style.opacity = 1;
@@ -796,35 +1415,44 @@
   }
 
   function showCombo(number) {
-    const names = ["","","甜甜连击！","南瓜暴击！","噜噜起飞！","超神采摘！"];
+    const names = ["","","甜甜连击","南瓜暴击","噜噜起飞","超神采摘"];
     const el = document.createElement("div");
-    el.className = "combo";
-    el.textContent = names[Math.min(number, 5)];
+    const lv = Math.min(number, 5);
+    el.className = `combo combo-${lv}`;
+    el.textContent = `✨ ${names[lv]} ×${number}`;
     fxLayer.appendChild(el);
-    setTimeout(() => el.remove(), 850);
+    setTimeout(() => el.remove(), 900);
   }
 
   function particles(tile, type) {
     const palette = {
-      pumpkin:["#f49124","#ffc34d","#8bb54c"],
-      carrot:["#ef781b","#ffb452","#69a745"],
-      strawberry:["#ef4059","#ff8390","#ffc95c"],
-      corn:["#ffd22c","#fff079","#77ac47"],
-      blueberry:["#4f68c7","#92b1f4","#6cac58"],
-      pear:["#8fc347","#d6eb8a","#579739"]
+      pumpkin:["#ff9422","#ffcf4d","#83c34a"],
+      carrot:["#ff7518","#ffb64d","#68b245"],
+      strawberry:["#ff3b5e","#ff8ea2","#ffd25c"],
+      corn:["#ffd224","#fff080","#78b847"],
+      blueberry:["#4b6be0","#9ab9ff","#6cc258"],
+      pear:["#86c93a","#daf28a","#559e39"]
     }[type];
     const r = Number(tile.dataset.row), c = Number(tile.dataset.col);
-    const left = c * cell, top = r * cell;
-    for (let i=0; i<7; i++) {
+    const left = c * cell + cell * .5, top = r * cell + cell * .5;
+    for (let i=0; i<9; i++) {
       const p = document.createElement("i");
-      p.className = "particle";
-      p.style.left = (left + cell*.5) + "px";
-      p.style.top = (top + cell*.5) + "px";
-      p.style.background = palette[i%3];
-      p.style.setProperty("--dx", `${(Math.random()-.5)*cell*1.4}px`);
-      p.style.setProperty("--dy", `${(Math.random()-.6)*cell*1.2}px`);
+      const isStar = i < 2;
+      p.className = "particle" + (isStar ? " star" : "");
+      p.style.left = left + "px";
+      p.style.top = top + "px";
+      if (isStar) {
+        p.textContent = "✦";
+        p.style.setProperty("--star-color", i === 0 ? "#ffd43b" : "#fff8d6");
+      } else {
+        p.style.background = palette[i % 3];
+      }
+      const angle = (Math.PI * 2 * i) / 9 + (Math.random() - .5) * .4;
+      const dist = cell * (.52 + Math.random() * .42);
+      p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+      p.style.setProperty("--dy", `${Math.sin(angle) * dist - cell * .12}px`);
       fxLayer.appendChild(p);
-      setTimeout(() => p.remove(), 650);
+      setTimeout(() => p.remove(), 520);
     }
   }
 
@@ -1051,7 +1679,7 @@
     started = !showOverlay;
     moves = LEVELS[level].moves;
     fxLayer.innerHTML = "";
-    $("mascot").classList.remove("jump", "ooops");
+    reactCharacter("idle", CHARACTERS[character].phrase[0]);
     makeBoard();
     renderBoard();
     updateStats();
@@ -1115,8 +1743,7 @@
       localStorage.setItem("lulu-completed", JSON.stringify([...completed]));
       localStorage.setItem("lulu-unlocked", unlocked);
       playSound("win");
-      $("mascot").classList.add("jump");
-      setTimeout(() => $("mascot").classList.remove("jump"), 600);
+      reactCharacter("excited", "太棒啦！大丰收！", 0);
       const last = level === LEVELS.length - 1;
       const token = runToken;
       updateLevelInfo();
@@ -1139,6 +1766,7 @@
       started = false;
       clearHint();
       playSound("lose");
+      reactCharacter("oops", "还差一点点，再试一次嘛～", 0);
       $("overlayEmoji").textContent = "🥺";
       $("overlayTitle").textContent = "还差一点点！";
       $("overlayText").textContent = `本局得分 ${score.toLocaleString()}。${CHARACTERS[character].name}相信你，再试一次一定可以！`;
@@ -1192,7 +1820,7 @@
     clearHint();
     $("overlayEmoji").textContent = "🌱";
     $("overlayTitle").textContent = "怎么玩？";
-    $("overlayText").innerHTML = "点击或滑动两个相邻果实交换位置，横向或纵向连成 3 个以上即可消除。<br><br>在步数用完前完成本关目标。连续掉落消除会产生甜甜连击！<br><br>键盘操作：方向键移动光标，回车/空格锁定后再按方向键交换。";
+    $("overlayText").innerHTML = "点击或滑动相邻果实交换，连成 3 个以上消除。<br><br><b>特殊果实</b>：4 连生成 ⚡闪电果（整行/列消除），5 连生成 🌈彩虹星（消除全盘同色；双彩虹直接清屏）！<br><br>键盘：方向键移动光标，回车/空格锁定后再按方向键交换。";
     $("overlayBtn").textContent = "我知道啦";
     $("overlaySecondary").style.display = "none";
     $("overlayBtn").onclick = () => {
@@ -1217,7 +1845,7 @@
     overlay.classList.remove("hidden");
   }
 
-  function playSound(type) {
+  function playSound(type, cascade=1) {
     if (!soundOn) return;
     try {
       audio ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -1234,6 +1862,13 @@
         osc.start(start);
         osc.stop(start + duration);
       };
+      if (type === "pop") {
+        const scale = [523, 587, 659, 784, 880, 1046];
+        const base = scale[Math.min(Math.max(0, cascade - 1), scale.length - 1)];
+        playTone(base, now, .09, "sine", .055);
+        playTone(base * 1.25, now + .04, .11, "triangle", .03);
+        return;
+      }
       if (type === "win") {
         playTone(523, now, .12, "triangle", .055);
         playTone(659, now + .1, .12, "triangle", .055);
@@ -1245,7 +1880,7 @@
         playTone(220, now + .12, .26, "triangle", .045);
         return;
       }
-      const map = { tap:[440,.045,"sine"], swap:[520,.065,"triangle"], pop:[660,.095,"sine"], bad:[150,.12,"triangle"], shuffle:[340,.14,"triangle"], ready:[523,.12,"sine"] };
+      const map = { tap:[440,.045,"sine"], swap:[520,.065,"triangle"], bad:[150,.12,"triangle"], shuffle:[340,.14,"triangle"], ready:[523,.12,"sine"] };
       const [freq, duration, wave] = map[type] || [500,.05,"triangle"];
       playTone(freq, now, duration, wave, .05);
     } catch {}
@@ -1294,6 +1929,7 @@
   $("mobileLevelButtons").addEventListener("click", onLevelButtonClick);
   window.addEventListener("resize", () => requestAnimationFrame(layout));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) requestAnimationFrame(layout); });
+  preloadCharacterSprites();
   setCharacter(localStorage.getItem("lulu-character") || "lulu", false);
   startLevel(0, true);
   document.addEventListener("keydown", e => {
