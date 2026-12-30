@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#fff2d8">
+  <title>噜噜消消乐 · 南瓜园</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --ink:#593b2c; --muted:#9b7b68; --orange:#f68b28; --orange-d:#d85f17;
+      --cream:#fff8ea; --line:rgba(125,82,48,.12); --yellow:#ffcf3c;
+      --shadow:0 20px 50px rgba(108,67,31,.15);
+      --cell-animation-duration: .22s;
+      --cell-animation-easing: cubic-bezier(.22,.75,.35,1);
+    }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; }
+    body {
+      font-family:'Nunito','Microsoft YaHei',sans-serif; color:var(--ink);
+      background:
+        radial-gradient(circle at 8% 10%,#fff8d7 0,transparent 28%),
+        radial-gradient(circle at 92% 90%,#ffd4b1 0,transparent 32%),
+        #fff0d4;
+    -webkit-user-drag:none;
+    }
+    body:before {
+      content:""; position:fixed; inset:0; opacity:.34; pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 20a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM0 50h4M56 50h4' fill='%23e6a874' fill-opacity='.08'/%3E%3C/svg%3E");
+    }
+    button { font:inherit; border:0; cursor:pointer; color:inherit; }
+    button:focus-visible { outline:3px solid #65aefa; outline-offset:3px; }
+    .page { position:relative; height:100%; display:flex; align-items:center; justify-content:center; padding:22px; }
+    .game { width:min(1080px,100%); height:min(740px,calc(100vh - 40px)); min-height:540px; display:grid; grid-template-columns:242px minmax(440px,1fr) 230px; gap:16px; }
+    .panel { border-radius:28px; background:rgba(255,252,244,.78); box-shadow:0 15px 40px rgba(120,75,30,.09); position:relative; }
+    .side { display:flex; flex-direction:column; }
+    .brand { padding:22px 20px 10px; }
+    .eyebrow { color:var(--orange); font-size:11px; letter-spacing:.19em; font-weight:900; text-transform:uppercase; }
+    h1 { font-size:26px; letter-spacing:.03em; line-height:1.1; margin:4px 0 6px; color:#503321; }
+    .brand p { margin:0; color:var(--muted); font-size:12px; line-height:1.5; font-weight:700; }
+    .mascot-stage { position:relative; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:8px; margin-top:4px; margin-bottom:10px; padding:0 14px; }
+    .speech { position:relative; max-width:100%; font-size:12px; font-weight:900; background:white; border-radius:13px 13px 13px 4px; padding:7px 12px; box-shadow:0 5px 15px rgba(99,62,30,.11); color:#8a5a29; z-index:5; animation:bubble .35s both; text-align:center; }
+    .speech:after { content:""; position:absolute; left:24px; bottom:-5px; width:10px; height:10px; transform:rotate(45deg); background:white; border-radius:0 0 3px 0; }
+    @keyframes bubble { from{opacity:0; transform:translateY(6px) scale(.94)} }
+    .mascot-frame { width:196px; height:218px; overflow:hidden; border-radius:45% 45% 32px 32px; position:relative; background:linear-gradient(150deg,#fff8e8,#f9e9cf); border:4px solid rgba(255,255,255,.88); box-shadow:0 14px 25px rgba(137,85,36,.13); flex:0 0 auto; }
+    .mascot-frame:after { content:"🎃"; position:absolute; right:12px; top:5px; font-size:18px; transform:rotate(14deg); filter:drop-shadow(0 2px 3px rgba(105,60,18,.2)); }
+    .mascot { width:100%; height:100%; object-fit:cover; object-position:center 31%; transition:transform .22s; transform-origin:center bottom; }
+    .mascot-frame { isolation:isolate; }
+    .mascot-frame.switching .mascot { animation: characterOut .19s cubic-bezier(.55,0,.8,.45) both; }
+    .mascot-frame.switching .character-puff { animation: puff .4s ease-out both; }
+    @keyframes characterOut { to{ opacity:.15; transform:translateY(7px) scale(.94,.92); filter:blur(1.5px); } }
+    .mascot-frame.arriving .mascot { animation: characterIn .38s cubic-bezier(.18,.9,.3,1.15) both; }
+    @keyframes characterIn { from{ opacity:.2; transform:translateY(9px) scale(.94,.91); filter:blur(1px); } }
+    .character-puff { position:absolute; z-index:2; width:90px; height:90px; left:50%; top:55%; transform:translate(-50%,-50%) scale(.5); opacity:0; pointer-events:none; border-radius:50%; background:radial-gradient(circle,#fff 0 18%,rgba(255,226,181,.95) 35%,transparent 70%); filter:blur(1px); }
+    @keyframes puff { 0%{opacity:.9; transform:translate(-50%,-50%) scale(.55)} 100%{opacity:0; transform:translate(-50%,-50%) scale(1.65)} }
+    .mascot.jump { animation:jump .55s; }
+    @keyframes jump { 0%,100%{transform:translateY(0) scale(1)} 35%{transform:translateY(-15px) scale(1.02,.98) rotate(-2deg)} 60%{transform:translateY(0) scale(.98,1.03)} }
+    .mascot.ooops { animation:wobble .5s; }
+    @keyframes wobble { 25%{transform:rotate(-4deg)} 65%{transform:rotate(4deg)} }
+    .character-switch { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:rgba(244,222,197,.55); padding:5px; border-radius:16px; margin:0 20px 15px; }
+    .character-switch button { padding:10px 3px; border-radius:12px; font-size:12px; font-weight:900; color:#aa836c; background:transparent; transition:.2s; }
+    .character-switch button.on { background:#fff; color:#5d3d2a; box-shadow:0 3px 10px rgba(95,56,25,.1); }
+    .level-card { margin:0 20px 18px; padding-top:14px; border-top:1px solid var(--line); }
+    .level-row { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:900; }
+    .level-row span:last-child { color:var(--muted); font-size:11px; }
+    .level-name { font-size:17px; margin:4px 0 11px; font-weight:900; }
+    .targets { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+    .target-fruit { position:relative; width:39px; height:39px; display:grid; place-items:center; border-radius:12px; background:#fff6e4; font-size:22px; transition:background .2s, box-shadow .2s; }
+    .target-fruit.done { background:#e6f4d4; box-shadow:0 0 0 2px #8bc34a; }
+    .target-fruit b { position:absolute; right:-7px; bottom:-6px; min-width:22px; height:17px; padding:0 4px; display:grid; place-items:center; border-radius:999px; color:white; background:var(--orange); font-size:9px; line-height:1; border:2px solid #fffaf1; white-space:nowrap; }
+    .target-fruit.done b { background:#6fa842; }
+    .side-bottom { margin-top:auto; padding:0 20px 20px; }
+    .how { color:#9b7760; font-size:11px; line-height:1.6; font-weight:700; padding:12px 13px; border-radius:14px; background:rgba(255,247,231,.75); }
+    .how b { color:#795039; }
+    .center { display:flex; flex-direction:column; min-height:0; }
+    .topbar { height:66px; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:0 3px 13px; }
+    .logo { display:flex; align-items:center; gap:10px; }
+    .logo-mark { width:39px; height:39px; border-radius:13px; background:linear-gradient(145deg,#ffb83d,#f2771f); box-shadow:0 5px 12px rgba(226,114,29,.24); display:grid; place-items:center; color:white; font-size:22px; transform:rotate(-5deg); }
+    .logo strong { display:block; font-size:19px; font-weight:900; letter-spacing:.04em; line-height:1; }
+    .logo small { display:block; color:var(--orange); letter-spacing:.13em; font-size:9px; margin-top:5px; font-weight:900; }
+    .top-actions { display:flex; gap:6px; }
+    .icon-btn { width:35px; height:35px; display:grid; place-items:center; border-radius:12px; background:rgba(255,252,246,.9); font-size:16px; box-shadow:0 4px 12px rgba(97,57,21,.08); transition:.18s; }
+    .icon-btn:hover { transform:translateY(-2px); background:#fff; }
+    .board-panel { flex:1 1 0; height:0; min-height:0; background:#fffaf0; padding:12px; display:flex; justify-content:center; align-items:center; border-radius:30px; box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.8); position:relative; overflow:hidden; }
+    .board-panel:before { content:""; position:absolute; inset:5px; border-radius:26px; border:1px solid rgba(234,171,90,.23); pointer-events:none; }
+    .board-wrap { position:relative; flex:0 0 auto; }
+    #board { position:absolute; inset:0; background:#f2dfbd; border-radius:22px; box-shadow:inset 0 4px 10px rgba(122,77,34,.1); overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    #board:before { content:""; position:absolute; inset:6px; border-radius:18px; background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 1px,transparent 1px 12.5%); border:1px solid rgba(255,255,255,.3); pointer-events:none; z-index:1; }
+    .tile-layer { position:absolute; inset:0; z-index:2; }
+    .fx-layer { position:absolute; inset:0; z-index:20; pointer-events:none; }
+    .tile { position:absolute; left:0; top:0; z-index:2; display:grid; place-items:center; cursor:grab; touch-action:none; will-change:transform,opacity; backface-visibility:hidden; }
+    .tile:active { cursor:grabbing; }
+    .tile.swapping { z-index:6; transition:transform .185s cubic-bezier(.25,.8,.35,1); }
+    .fruit { position:relative; height:87%; width:87%; display:grid; place-items:center; border-radius:24%; background:rgba(255,251,239,.75); box-shadow:0 3px 0 rgba(154,101,46,.12), inset 0 2px 1px rgba(255,255,255,.95); transform:scale(1); transition:transform .12s cubic-bezier(.2,.9,.3,1), filter .12s, background .12s; backface-visibility:hidden; }
+    .fruit, .fruit * { pointer-events:none; -webkit-user-drag:none; user-select:none; }
+    .fruit { pointer-events:auto; }
+    .fruit svg { display:block; width:76%; height:76%; overflow:visible; filter:drop-shadow(0 3px 2px rgba(105,68,28,.15)); pointer-events:none; }
+    .tile:hover .fruit { transform:scale(1.04); background:#fffdf5; }
+    .tile.selected .fruit { transform:scale(1.02); background:#fff4ba; box-shadow:0 0 0 3px #ffc629,0 5px 13px rgba(227,135,29,.34); }
+    .tile.keyboard-lock .fruit { transform:scale(1.07); background:#ffe893; box-shadow:0 0 0 3.5px #e66b12,0 6px 15px rgba(214,98,18,.42); }
+    .tile.grabbed .fruit { transform:scale(.93); box-shadow:0 0 0 2px rgba(255,210,70,.75),0 4px 9px rgba(227,135,29,.2); }
+    .invalid-feedback { position:absolute; width:22px; height:22px; border-radius:50%; border:2px solid rgba(239,97,61,.8); transform:translate(-50%,-50%); animation:invalidRing .45s ease-out forwards; }
+    @keyframes invalidRing { 35%{opacity:1;transform:translate(-50%,-50%) scale(1.4)} 100%{opacity:0;transform:translate(-50%,-50%) scale(2.1)} }
+    .invalid-label { position:absolute; transform:translate(-50%,-100%); font-size:10px; font-weight:900; color:#d75e37; white-space:nowrap; background:#fffaf1; border-radius:8px; padding:5px 8px; box-shadow:0 3px 9px rgba(127,73,32,.15); animation:invalidLabel .6s ease-out forwards; }
+    @keyframes invalidLabel { 0%{opacity:0;transform:translate(-50%,-40%)} 20%,65%{opacity:1;transform:translate(-50%,-100%)} 100%{opacity:0;transform:translate(-50%,-135%)} }
+    .tile.hint .fruit { animation:hint .85s infinite; }
+    @keyframes hint { 50%{transform:scale(1.1); box-shadow:0 0 0 3px rgba(255,194,56,.55)} }
+    .tile.pop { z-index:8; pointer-events:none; }
+    .tile.pop .fruit { animation:pop .18s cubic-bezier(.22,.8,.3,1) forwards; }
+    @keyframes pop {
+      0% { transform:scale(1); filter:brightness(1); }
+      32% { transform:scale(1.15) rotate(2deg); filter:brightness(1.12); }
+      100% { transform:scale(.12) rotate(-7deg); opacity:0; filter:brightness(1.35); }
+    }
+    .tile.bad { animation:bad .28s; }
+    @keyframes bad { 25%{transform:translateX(-4px)} 65%{transform:translateX(4px)} }
+    .tile.falling { z-index:4; will-change:transform; }
+    .tile.landed { animation:landSquash .18s cubic-bezier(.2,.8,.3,1); }
+    @keyframes landSquash { 45%{transform:translate3d(var(--land-x),var(--land-y),0) scale(1.035,.94)} }
+    .fruit.entering { animation:fruitEnter .24s cubic-bezier(.2,.8,.35,1) both; }
+    @keyframes fruitEnter { from{opacity:.25; transform:scale(.88)} }
+    .tile.spawning .fruit { animation:fruitSpawn .24s cubic-bezier(.2,.75,.35,1) both; }
+    @keyframes fruitSpawn { from{opacity:0; transform:translateY(-.4em) scale(.9)} }
+    .tile.frozen .fruit { animation:none !important; opacity:0; transform:scale(.97); transition:opacity .06s; }
+    .particle { position:absolute; z-index:20; width:6px; height:6px; border-radius:50%; pointer-events:none; animation:particle .42s cubic-bezier(.2,.6,.4,1) forwards; }
+    @keyframes particle { to { transform:translate(var(--dx),var(--dy)) rotate(180deg); opacity:0; } }
+    .float-score { position:absolute; z-index:30; color:#e26a16; font-size:20px; font-weight:900; pointer-events:none; text-shadow:0 2px 0 white; animation:floatscore .65s ease-out forwards; }
+    @keyframes floatscore { to{transform:translateY(-45px) scale(1.15); opacity:0} }
+    .combo { position:absolute; z-index:22; left:50%; top:40%; transform:translate(-50%,-50%) rotate(-5deg); color:#fff; font-size:clamp(24px,5vw,40px); font-weight:900; text-align:center; pointer-events:none; -webkit-text-stroke:2px #d86810; text-shadow:0 5px 0 #d86810,0 8px 16px rgba(117,59,7,.25); animation:combo .8s both; }
+    @keyframes combo { 0%{opacity:0; transform:translate(-50%,-50%) scale(.4) rotate(-8deg)} 25%,60%{opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-3deg)} 100%{opacity:0; transform:translate(-50%,-100%) scale(.95)} }
+    .overlay { position:absolute; inset:0; z-index:40; border-radius:inherit; display:grid; place-items:center; background:rgba(255,246,226,.82); backdrop-filter:blur(8px); padding:20px; text-align:center; }
+    .overlay.hidden { display:none; }
+    .dialog { max-width:310px; padding:25px 27px 22px; border-radius:24px; background:white; box-shadow:0 20px 50px rgba(103,62,27,.2); animation:modal .3s cubic-bezier(.2,1,.4,1) both; }
+    @keyframes modal { from{opacity:0; transform:scale(.88) translateY(10px)} }
+    .dialog .emoji { font-size:47px; line-height:1; margin-bottom:9px; filter:drop-shadow(0 4px 3px rgba(123,76,26,.12)); }
+    .dialog h2 { margin:2px 0 7px; font-size:25px; color:#5a3b29; }
+    .dialog p { margin:0 auto 18px; font-size:12px; line-height:1.65; color:#96745f; }
+    .primary, .secondary { border-radius:14px; padding:12px 20px; font-weight:900; font-size:13px; transition:.16s; }
+    .primary { color:white; background:linear-gradient(145deg,#ffae32,#f0781e); box-shadow:0 5px 0 #d96618,0 9px 17px rgba(213,98,18,.2); }
+    .primary:active { transform:translateY(3px); box-shadow:0 2px 0 #d96618; }
+    .secondary { color:#82614d; background:#f6ebdc; }
+    .right { padding:16px; gap:11px; }
+    .mission { padding:18px 16px 15px; border-radius:19px; background:linear-gradient(145deg,#fff6dd,#ffecd0); border:1px solid rgba(243,180,89,.3); }
+    .mission-label { display:flex; justify-content:space-between; font-size:10px; font-weight:900; color:#ac8058; letter-spacing:.07em; }
+    .mission-label span:last-child { color:#7ba25a; }
+    .mission-text { font-size:14px; font-weight:900; margin:8px 0 13px; line-height:1.35; }
+    .progress { height:8px; border-radius:10px; background:#efd7b6; overflow:hidden; }
+    .progress i { display:block; height:100%; width:0%; border-radius:10px; background:linear-gradient(90deg,#ffc93c,#f38622); transition:width .35s; }
+    .stats { display:grid; gap:7px; }
+    .stat { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-radius:16px; background:rgba(246,236,219,.66); }
+    .stat span { color:#aa815f; font-size:11px; font-weight:900; }
+    .stat strong { font-size:22px; font-weight:900; line-height:1; }
+    .stat.steps strong { color:#f17924; }
+    .score-number { font-variant-numeric:tabular-nums; }
+    .score-delta { color:#dd721e; font-size:10px; height:10px; margin-top:2px; text-align:right; transition:opacity .5s; }
+    .level-list { margin-top:auto; padding:4px 2px 0; }
+    .level-list-label { font-size:10px; color:#b69377; font-weight:900; letter-spacing:.05em; margin-bottom:5px; }
+    .levels { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; }
+    .levels button { height:28px; border-radius:8px; padding:0; font-size:10px; font-weight:900; background:#f2e6d5; color:#a58972; }
+    .levels button.done { background:#cce0aa; color:#658744; }
+    .levels button.current { background:#ffd35a; color:#744a25; box-shadow:0 2px 0 #eab239; }
+    .toast { position:fixed; z-index:80; left:50%; bottom:26px; transform:translateX(-50%) translateY(15px); background:#54382a; color:#fff9ef; font-size:12px; padding:11px 18px; border-radius:13px; box-shadow:0 10px 25px rgba(70,37,13,.22); opacity:0; pointer-events:none; transition:.25s; max-width:90vw; text-align:center; font-weight:800; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .mobile-header, .mobile-top, .mobile-board-head, .mobile-mission-strip, .desktop-hud, .mobile-title-row, .mobile-bottom, .mobile-controls, .mobile-guide, .mobile-character-description { display:none; }
+    @media (max-width: 850px) {
+      html, body { overflow:auto; }
+      .page { padding:10px; align-items:flex-start; display:block; overflow:auto; height:auto; min-height:100%; }
+      .game { height:auto; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; gap:8px; width:100%; max-width:540px; margin:0 auto; }
+      .side.left, .game > .right, .topbar, .mobile-header, .logo, .top-actions, .mobile-mission-strip, .mobile-bottom { display:none; }
+      .mobile-title-row { display:flex; order:1; position:relative; align-items:center; justify-content:space-between; min-height:38px; padding:0 3px; }
+      .mobile-title-row .mobile-brand-lockup { gap:7px; }
+      .mobile-title-row .mobile-logo { display:grid; place-items:center; font-size:18px; transform:none; width:30px; height:30px; }
+      .mobile-title-row .mobile-actions { position:static; display:flex; gap:6px; }
+      .mobile-brand-lockup { display:flex; align-items:center; gap:8px; }
+      .mobile-logo { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; background:linear-gradient(145deg,#ffbc40,#f27d1f); box-shadow:0 4px 9px rgba(214,113,26,.2); }
+      .mobile-logo span { font-size:20px; }
+      .mobile-brand-lockup strong { display:block; color:#533522; font-size:18px; line-height:1; letter-spacing:.03em; font-weight:900; }
+      .mobile-brand-lockup small { display:block; margin-top:3px; color:#b28564; font-size:9px; font-weight:900; letter-spacing:.04em; }
+      .mobile-actions button { width:32px; height:32px; border-radius:10px; padding:0; background:rgba(255,250,240,.94); color:#9c7055; font-size:14px; font-weight:900; box-shadow:0 2px 7px rgba(100,61,22,.08); }
+      .mobile-board-head { display:grid; order:2; grid-template-columns:86px minmax(0,1fr); gap:10px; min-height:92px; padding:6px 12px 6px 6px; border-radius:20px; background:linear-gradient(145deg,rgba(255,253,247,.96),rgba(255,242,221,.92)); box-shadow:0 8px 20px rgba(112,68,30,.1),inset 0 0 0 1px rgba(255,255,255,.65); align-items:center; }
+      .mobile-character { height:84px; border-radius:14px; overflow:hidden; position:relative; background:rgba(255,246,228,.7); }
+      .mobile-mascot { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+      .mobile-character-toggle { position:absolute; right:3px; bottom:3px; width:22px; height:22px; border-radius:50%; padding:0; background:rgba(255,251,239,.96); color:#b47945; font-size:10px; box-shadow:0 2px 4px rgba(100,61,22,.16); }
+      .mobile-identity { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px; }
+      .mobile-name-row { display:flex; align-items:baseline; gap:6px; min-width:0; }
+      .mobile-name-row strong { font-size:17px; color:#5a3926; line-height:1; font-weight:900; flex:0 0 auto; }
+      .mobile-name-row span { display:block; font-size:10px; color:#a1785e; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .mobile-level { margin-top:2px; min-width:0; }
+      .mobile-level > span { color:#e68127; font-size:9px; letter-spacing:.08em; font-weight:900; }
+      .mobile-level > b { display:inline; margin-left:6px; font-size:12px; color:#69452e; font-weight:900; }
+      .mobile-goal { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; margin-top:6px; }
+      .mobile-goal .target-fruit { width:30px; height:30px; border-radius:9px; font-size:14px; background:#fff4e2; }
+      .mobile-goal .target-fruit b { min-width:19px; height:14px; padding:0 3px; right:-6px; bottom:-5px; font-size:7px; border-width:1.5px; }
+      .mobile-strip-stats { display:flex; align-items:baseline; gap:6px; color:#a98267; font-size:11px; font-weight:900; white-space:nowrap; }
+      .mobile-strip-stats b { font-size:18px; color:#634332; font-variant-numeric:tabular-nums; margin-right:6px; }
+      .mobile-strip-stats b.orange { color:#de741f; margin-right:0; }
+      .center { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; gap:7px; }
+      .board-panel { position:relative; order:4; flex:0 0 auto; height:auto; min-height:0; padding:6px; border-radius:22px; aspect-ratio:1; overflow:hidden; display:flex; align-items:center; justify-content:center; background:linear-gradient(150deg,#fffdf8,#fff4df); box-shadow:0 12px 28px rgba(109,65,26,.13),inset 0 0 0 1px rgba(255,255,255,.95); }
+      .board-wrap { height:auto; width:100%; max-width:100%; margin:0 auto; }
+      .mobile-controls { display:flex; order:3; justify-content:space-between; align-items:center; min-height:38px; padding:5px 14px; border-radius:14px; background:rgba(255,250,239,.94); border:1px solid rgba(242,182,89,.2); box-shadow:0 4px 12px rgba(112,68,30,.06); }
+      .mobile-controls .mobile-bottom-note { color:#a6856e; font-size:10px; font-weight:800; white-space:nowrap; }
+      .mobile-guide { display:flex; order:5; flex-direction:column; align-items:stretch; gap:8px; margin:2px 0 0; padding:10px 12px; color:#b38d70; font-size:10px; font-weight:800; text-align:center; border-radius:16px; background:rgba(255,250,239,.82); }
+      .mobile-guide p { margin:0; line-height:1.5; }
+      .mobile-guide .levels { grid-template-columns:repeat(5,1fr); gap:6px; }
+      .mobile-guide .levels button { height:30px; }
+      .mobile-guide-label { font-size:9px; color:#b69377; letter-spacing:.06em; font-weight:900; text-align:left; }
+    }
+    @media (max-width: 850px) and (max-height: 640px) {
+      .page { padding:7px; }
+      .game { gap:5px; }
+      .mobile-board-head { grid-template-columns:72px minmax(0,1fr); min-height:76px; gap:8px; }
+      .mobile-character { height:68px; }
+      .mobile-strip-stats b { font-size:15px; }
+    }
+    @media (max-width: 500px) {
+      .page { padding:8px; }
+      .board-panel { padding:5px; }
+      .fruit { border-radius:22%; }
+      .dialog { padding:21px; }
+    }
+    @media (max-height: 680px) and (min-width: 851px) {
+      .mascot-frame { width:150px; height:166px; }
+      .how { display:none; }
+    }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true">
+  <defs>
+    <radialGradient id="lulu-p" cx=".35" cy=".25"><stop stop-color="#ffbe49"/><stop offset=".7" stop-color="#f58a1d"/><stop offset="1" stop-color="#e66b12"/></radialGradient>
+    <linearGradient id="lulu-leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8bc34a"/><stop offset="1" stop-color="#4c8a35"/></linearGradient>
+    <linearGradient id="lulu-c" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#ffb24e"/><stop offset="1" stop-color="#ee6c17"/></linearGradient>
+    <linearGradient id="lulu-g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8dcf51"/><stop offset="1" stop-color="#438a32"/></linearGradient>
+    <linearGradient id="lulu-s" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#ff7180"/><stop offset=".75" stop-color="#eb3d56"/><stop offset="1" stop-color="#cc2d48"/></linearGradient>
+    <linearGradient id="lulu-sg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5d652"/><stop offset="1" stop-color="#408735"/></linearGradient>
+    <linearGradient id="lulu-co" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff27a"/><stop offset="1" stop-color="#ffc928"/></linearGradient>
+    <linearGradient id="lulu-cg" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#a3d456"/><stop offset="1" stop-color="#4d8f36"/></linearGradient>
+    <radialGradient id="lulu-b" cx=".35" cy=".25"><stop stop-color="#90b9f8"/><stop offset=".55" stop-color="#5875d5"/><stop offset="1" stop-color="#3546a2"/></radialGradient>
+    <linearGradient id="lulu-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6eac56"/><stop offset="1" stop-color="#3e7939"/></linearGradient>
+    <linearGradient id="lulu-pe" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#dbef94"/><stop offset=".6" stop-color="#aacf4e"/><stop offset="1" stop-color="#67a639"/></linearGradient>
+  </defs>
+</svg>
+<main class="page">
+  <div class="game">
+    <aside class="side left panel">
+      <div class="brand">
+        <div class="eyebrow">PUMPKIN GARDEN</div>
+        <h1>噜噜消消乐</h1>
+        <p>今天也要元气满满地摘南瓜！</p>
+      </div>
+          <div class="mascot-stage">
+        <div class="speech" id="speech">准备好了吗？开摘！</div>
+        <div class="mascot-frame" id="mascotFrame"><img class="mascot" id="mascot" src="assets/lulu.png" alt="噜噜角色"><i class="character-puff"></i></div>
+      </div>
+      <div class="character-switch" role="group" aria-label="选择角色">
+        <button data-character="lulu" class="on">噜噜 · 男孩</button>
+        <button data-character="lumei">噜妹 · 女孩</button>
+      </div>
+      <div class="level-card">
+        <div class="level-row"><span>关卡目标</span><span id="levelTag">LEVEL 01</span></div>
+        <div class="level-name" id="levelName">南瓜小丰收</div>
+        <div class="targets" id="targets"></div>
+      </div>
+      <div class="side-bottom">
+        <div class="how"><b>怎么玩</b><br>交换相邻果实，连成三个或更多即可消除。剩余步数用完之前完成目标！</div>
+      </div>
+    </aside>
+    <section class="center">
+      <div class="mobile-title-row">
+        <div class="mobile-brand-lockup"><span class="mobile-logo">🎃</span><div><strong>噜噜消消乐</strong><small>把今天的果篮装满</small></div></div>
+        <div class="mobile-actions">
+          <button data-mobile-action="sound" title="声音">🔊</button>
+          <button data-mobile-action="help" title="玩法说明">?</button>
+          <button data-mobile-action="restart" title="重开本关">↻</button>
+        </div>
+      </div>
+      <div class="mobile-board-head">
+        <div class="mobile-character" id="mobileAvatar">
+          <img class="mobile-mascot" id="mobileMascot" src="assets/lulu.png" alt="噜噜角色">
+          <button class="mobile-character-toggle" id="mobileCharacterToggle" aria-label="切换角色">↔</button>
+        </div>
+        <div class="mobile-identity">
+          <div class="mobile-name-row"><strong id="mobileCharacterName">噜噜</strong><span id="mobileSpeech">加油摘南瓜！</span></div>
+          <div class="mobile-character-description">南瓜园的小小采摘员</div>
+          <div class="mobile-level"><span id="mobileLevel">LEVEL 01</span><b id="mobileMission">南瓜小丰收</b><div class="mobile-goal" id="mobileTargets"></div></div>
+        </div>
+      </div>
+      <div class="mobile-mission-strip">
+        <span class="mobile-strip-title">采摘目标</span>
+        <div class="mobile-strip-goals" id="mobileStripTargets"></div>
+        <div class="mobile-strip-stats"><span>得分</span><b id="mobileStripScore">0</b><span>剩余</span><b class="orange" id="mobileStripSteps">24</b></div>
+        <span class="mobile-strip-hint">连成 3 个 · 手指左右滑动</span>
+      </div>
+      <div class="mobile-bottom">
+        <div class="mobile-character-switch" id="mobileCharacterSwitch">
+          <button data-character="lulu" class="on"><span class="switch-dot"></span>噜噜</button>
+          <button data-character="lumei"><span class="switch-dot"></span>噜妹</button>
+        </div>
+        <div class="mobile-control-hint">连成 3 个即消除</div>
+      </div>
+      <div class="mobile-controls">
+        <div class="mobile-strip-stats"><span>得分</span><b id="mobileControlsScore">0</b><span>剩余</span><b class="orange" id="mobileControlsSteps">24</b></div>
+        <div class="mobile-bottom-note">滑动果实开始采摘</div>
+      </div>
+      <div class="mobile-guide">
+        <div class="mobile-guide-label">南瓜园 · 关卡进度</div>
+        <div class="levels" id="mobileLevelButtons"></div>
+        <p>滑动或点击相邻果实交换位置，连成 3 个以上即可消除。</p>
+      </div>
+      <div class="topbar">
+        <div class="logo"><div class="logo-mark">🎃</div><div><strong>噜噜消消乐</strong><small>PUMPKIN GARDEN</small></div></div>
+        <div class="top-actions">
+          <button class="icon-btn" id="soundBtn" title="声音">🔊</button>
+          <button class="icon-btn" id="restartBtn" title="重开本关">↻</button>
+          <button class="icon-btn" id="helpBtn" title="玩法说明">?</button>
+        </div>
+      </div>
+      <div class="board-panel">
+        <div class="board-wrap"><div id="board" aria-label="消除游戏棋盘"><div class="tile-layer" id="tileLayer"></div></div></div>
+        <div class="overlay hidden" id="overlay">
+          <div class="dialog">
+            <div class="emoji" id="overlayEmoji">🎃</div>
+            <h2 id="overlayTitle">准备出发</h2>
+            <p id="overlayText">帮噜噜把果实装满篮子吧！</p>
+            <button class="primary" id="overlayBtn">开始游戏</button>
+            <button class="secondary" id="overlaySecondary" style="display:none;margin-left:6px">切换角色</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside class="right side panel">
+      <div class="mission">
+        <div class="mission-label"><span>本关任务</span><span>🌿 采摘中</span></div>
+        <div class="mission-text" id="missionText">消除 12 个 🎃</div>
+        <div class="progress"><i id="progressBar"></i></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>当前分数</span><div style="text-align:right"><strong class="score-number" id="score">0</strong><div class="score-delta" id="scoreDelta"></div></div></div>
+        <div class="stat steps"><span>剩余步数</span><strong id="moves">—</strong></div>
+      </div>
+      <div class="level-list">
+        <div class="level-list-label">南瓜园 · 关卡进度</div>
+        <div class="levels" id="levelButtons"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+  const SVG = {
+    pumpkin: `<svg viewBox="0 0 100 100"><path d="M50 23 C48 13 55 8 64 11 C61 18 57 21 51 22Z" fill="url(#lulu-leaf)"/><path d="M50 25 L51 15" stroke="#8b5d2a" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="62" rx="38" ry="29" fill="url(#lulu-p)"/><path d="M39 37 Q32 59 44 88 M61 36 Q68 59 56 88" stroke="#dd7715" stroke-width="3" fill="none" opacity=".65"/><path d="M22 53 Q27 71 44 83" stroke="#ffcd61" stroke-width="3" fill="none" opacity=".5"/><circle cx="37" cy="58" r="3" fill="#783c1b"/><circle cx="63" cy="58" r="3" fill="#783c1b"/><path d="M39 70 Q50 78 61 69" stroke="#87441d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="29" cy="67" r="5" fill="#ffab6c" opacity=".65"/><circle cx="71" cy="67" r="5" fill="#ffab6c" opacity=".65"/></svg>`,
+    carrot: `<svg viewBox="0 0 100 100"><path d="M51 38 C42 30 34 20 40 14 C49 17 53 26 53 38Z M51 37 C51 24 54 12 61 10 C66 18 59 32 52 39Z M51 38 C61 29 69 26 75 30 C69 39 59 41 51 42Z" fill="url(#lulu-g)"/><path d="M53 34 C39 43 19 75 30 87 C43 91 74 65 67 42 Q61 33 53 34Z" fill="url(#lulu-c)"/><path d="M40 57 L47 55 M34 69 L43 66 M50 63 L57 61 M28 77 L36 74" stroke="#d25e18" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M45 43 Q36 53 33 67" stroke="#ffd089" stroke-width="3" fill="none" opacity=".6"/><circle cx="52" cy="48" r="2.5" fill="#98451b"/><circle cx="61" cy="51" r="2.5" fill="#98451b"/><path d="M53 57 Q57 60 61 56" stroke="#97441d" stroke-width="2" fill="none"/></svg>`,
+    strawberry: `<svg viewBox="0 0 100 100"><path d="M50 27 C73 26 78 42 67 65 Q57 91 50 94 Q42 90 33 66 C21 43 28 27 50 27Z" fill="url(#lulu-s)"/><path d="M50 32 Q31 25 38 13 Q50 19 50 30 Q51 18 63 12 Q68 25 50 32Z" fill="url(#lulu-sg)"/><path d="M51 26 L51 15" stroke="#4c8636" stroke-width="5" stroke-linecap="round"/><g fill="#ffd268"><path d="M36 43l2-4 2 4 4 2-4 2-2 4-2-4-4-2z"/><path d="M59 40l1.6-3 1.6 3 3 1.5-3 1.5-1.6 3-1.6-3-3-1.5z"/><path d="M49 60l1.8-3.5 1.8 3.5 3.4 1.8-3.4 1.8-1.8 3.5-1.8-3.5-3.4-1.8z"/><path d="M31 63l1.4-2.8 1.4 2.8 2.8 1.5-2.8 1.5-1.4 2.8-1.4-2.8L29 64.5z"/><path d="M64 61l1.4-2.8 1.4 2.8 2.8 1.5-2.8 1.5-1.4 2.8-1.4-2.8-2.8-1.5z"/></g><circle cx="40" cy="54" r="2.7" fill="#78222b"/><circle cx="59" cy="54" r="2.7" fill="#78222b"/><path d="M45 63 Q50 67 55 63" stroke="#8d2831" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="33" cy="58" r="4" fill="#ff97a1" opacity=".6"/><circle cx="66" cy="58" r="4" fill="#ff97a1" opacity=".6"/></svg>`,
+    corn: `<svg viewBox="0 0 100 100"><path d="M35 22 Q25 33 22 53 Q20 77 38 89 Q34 67 45 43Z" fill="url(#lulu-cg)"/><path d="M65 22 Q75 33 78 53 Q80 77 62 89 Q66 67 55 43Z" fill="url(#lulu-cg)"/><path d="M52 15 Q79 30 73 57 Q70 87 50 93 Q30 87 27 57 Q21 30 48 15Z" fill="url(#lulu-co)"/><g fill="#e8ad16" opacity=".52"><path d="M37 30l8 4-9 4zM52 25l9 5-9 4zM67 33l-7 4 7 4zM30 45l8 4-9 4zM45 42l9 4-9 4zM60 43l8 4-8 4zM72 48l-7 4 7 4zM32 60l8 4-8 4zM46 58l8 4-8 4zM61 59l8 4-8 4zM72 63l-7 4 7 4zM37 76l8 4-8 3zM51 74l8 4-8 4zM64 77l-7 3 7 4z"/></g><path d="M50 17 Q54 9 60 8 Q61 14 53 18Z" fill="#6fa842"/><circle cx="41" cy="56" r="2.6" fill="#8c611b"/><circle cx="59" cy="56" r="2.6" fill="#8c611b"/><path d="M45 64 Q50 68 56 63" stroke="#91601b" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="33" cy="61" r="3.7" fill="#ffdb5d" opacity=".7"/><circle cx="67" cy="61" r="3.7" fill="#ffdb5d" opacity=".7"/></svg>`,
+    blueberry: `<svg viewBox="0 0 100 100"><path d="M50 21 Q59 15 63 22 Q70 15 76 22 L66 30Z" fill="url(#lulu-bg)"/><path d="M50 17 L50 8" stroke="#567638" stroke-width="4" stroke-linecap="round"/><circle cx="49" cy="61" r="38" fill="url(#lulu-b)"/><path d="M49 24 Q36 33 35 51 Q34 73 49 84" stroke="#657ede" stroke-width="3" fill="none" opacity=".5"/><path d="M18 52 Q23 43 33 39" stroke="#d8e8ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="38" cy="58" r="3.5" fill="#162561"/><circle cx="60" cy="58" r="3.5" fill="#162561"/><path d="M40 70 Q49 78 59 69" stroke="#1d2c6b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="29" cy="67" r="4" fill="#9eaff3" opacity=".65"/><circle cx="69" cy="67" r="4" fill="#9eaff3" opacity=".65"/><g fill="#253387"><path d="M49 80l1.6-3.5 1.6 3.5 3.3 1.5-3.3 1.5-1.6 3.5-1.6-3.5-3.3-1.5z"/><path d="M29 74l1.3-3 1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3z"/><path d="M68 75l1.3-3 1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3z"/></g></svg>`,
+    pear: `<svg viewBox="0 0 100 100"><path d="M50 23 Q42 26 43 38 C43 48 25 58 24 74 C24 91 35 96 50 96 C65 96 77 90 76 74 C75 57 57 48 57 38 Q58 26 50 23Z" fill="url(#lulu-pe)"/><path d="M51 29 L52 14" stroke="#80532b" stroke-width="5" stroke-linecap="round"/><path d="M52 21 Q64 14 73 18 Q67 29 53 25Z" fill="#559240"/><path d="M34 63 Q34 76 43 84" stroke="#e9f8b4" stroke-width="4" fill="none" opacity=".65" stroke-linecap="round"/><circle cx="41" cy="65" r="2.8" fill="#446f27"/><circle cx="59" cy="65" r="2.8" fill="#446f27"/><path d="M44 74 Q50 78 56 73" stroke="#4c762a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="32" cy="73" r="4" fill="#c7e772" opacity=".65"/><circle cx="68" cy="73" r="4" fill="#c7e772" opacity=".65"/></svg>`
+  };
+  const CHARACTERS = {
+    lulu: { name:"噜噜", img:"assets/lulu.png", phrase:["加油摘南瓜呀！","嘿！这一下漂亮！","再多摘几个吧！","噜噜能量满格！"] },
+    lumei: { name:"噜妹", img:"assets/lumei.png", phrase:["一起摘果果吧！","哇，好厉害！","噜妹给你加油！","再连一个好不好？"] }
+  };
+  const TYPES = ["pumpkin","carrot","strawberry","corn","blueberry","pear"];
+  const TYPE_NAMES = { pumpkin:"南瓜", carrot:"胡萝卜", strawberry:"草莓", corn:"玉米", blueberry:"蓝莓", pear:"青梨" };
+  const LEVELS = [
+    { name:"南瓜小丰收", moves:24, goals:{pumpkin:12}, mission:"摘下 12 个南瓜" },
+    { name:"莓莓甜甜圈", moves:25, goals:{strawberry:16}, mission:"摘下 16 颗草莓" },
+    { name:"兔兔的沙拉", moves:26, goals:{carrot:14,corn:14}, mission:"摘 14 胡萝卜 + 14 玉米" },
+    { name:"蓝莓星星夜", moves:27, goals:{blueberry:18,pear:12}, mission:"摘 18 蓝莓 + 12 青梨" },
+    { name:"满园大丰收", moves:29, goals:{pumpkin:15,carrot:15,strawberry:15}, mission:"三种果实各摘 15 个" }
+  ];
+  const boardEl = document.getElementById("board");
+  const tileLayer = document.getElementById("tileLayer");
+  const fxLayer = document.createElement("div");
+  fxLayer.className = "fx-layer";
+  boardEl.appendChild(fxLayer);
+  const $ = id => document.getElementById(id);
+  let board = [], size = 8, cell = 0, selected = null, busy = false;
+  let swipe = null;
+  let pointerClick = null;
+  let swapping = false;
+  let dragRaf = 0;
+  let runToken = 0;
+  let animating = false;
+  let helpPaused = false;
+  let prevBusyBeforeHelp = false;
+  let prevStartedBeforeHelp = false;
+  let overlayRestoreState = null;
+  let finishTimer = 0;
+  let arrivingTimer = 0;
+  let keyboardLocked = false;
+  const tileGrid = [];
+  let level = 0, score = 0, moves = 0, collected = {}, hintTimer = 0;
+  let character = "lulu", started = false, soundOn = true;
+  let audio = null;
+  let unlocked = Math.min(5, Math.max(1, Number(localStorage.getItem("lulu-unlocked") || 1)));
+  const completed = new Set(JSON.parse(localStorage.getItem("lulu-completed") || "[]"));
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const randomType = () => TYPES[Math.floor(Math.random() * TYPES.length)];
+  const key = (r,c) => r * size + c;
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+  function setCharacter(name, showMessage=true) {
+    name = CHARACTERS[name] ? name : "lulu";
+    const frame = $("mascotFrame"), image = $("mascot");
+    if (name === character && image.getAttribute("src")) {
+      document.querySelectorAll("[data-character]").forEach(btn => btn.classList.toggle("on", btn.dataset.character === character));
+      return;
+    }
+    character = name;
+    document.querySelectorAll("[data-character]").forEach(btn => btn.classList.toggle("on", btn.dataset.character === character));
+    $("mobileMascot").src = CHARACTERS[character].img;
+    $("mobileMascot").alt = CHARACTERS[character].name;
+    $("mobileCharacterName").textContent = CHARACTERS[character].name;
+    document.querySelector(".mobile-character-description").textContent = character==="lulu"?"南瓜园的小小采摘员":"果篮里的甜心小帮手";
+    frame.classList.remove("switching","arriving");
+    void frame.offsetWidth;
+    frame.classList.add("switching");
+    clearTimeout(setCharacter.timer);
+    clearTimeout(arrivingTimer);
+    setCharacter.timer = setTimeout(() => {
+      image.src = CHARACTERS[character].img;
+      frame.classList.remove("switching");
+      void frame.offsetWidth;
+      frame.classList.add("arriving");
+      arrivingTimer = setTimeout(() => frame.classList.remove("arriving"), 420);
+      if (showMessage) say(CHARACTERS[character].phrase[Math.floor(Math.random() * CHARACTERS[character].phrase.length)]);
+      if (started) localStorage.setItem("lulu-character", character);
+    }, 150);
+  }
+  function say(text, duration=1800) {
+    const el = $("speech");
+    el.textContent = text;
+    el.style.animation = "none";
+    void el.offsetWidth;
+    el.style.animation = "";
+    clearTimeout(say.timer);
+    say.timer = setTimeout(() => el.textContent = CHARACTERS[character].phrase[0], duration);
+    const mobileSpeech = $("mobileSpeech");
+    mobileSpeech.textContent = text;
+    clearTimeout(say.mobileTimer);
+    say.mobileTimer = setTimeout(() => mobileSpeech.textContent = CHARACTERS[character].phrase[0], duration);
+  }
+  function toast(text) {
+    const el = $("toast"); el.textContent = text; el.classList.add("show");
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function makeBoard() {
+    let attempts = 0;
+    do {
+      attempts++;
+      board = [];
+      for (let r=0; r<size; r++) {
+        const row = [];
+        for (let c=0; c<size; c++) {
+          const choices = TYPES.filter(t =>
+            !(c>=2 && row[c-1]===t && row[c-2]===t) &&
+            !(r>=2 && board[r-1][c]===t && board[r-2][c]===t)
+          );
+          row.push(choices[Math.floor(Math.random()*choices.length)]);
+        }
+        board.push(row);
+      }
+    } while (!findMoves().length && attempts < 100);
+    if (!findMoves().length) {
+      // 保底在左上角构造一个一定可交换消除的局面
+      board[0][0] = TYPES[0]; board[0][1] = TYPES[0]; board[0][2] = TYPES[1]; board[0][3] = TYPES[0];
+      if (board[1][2] === TYPES[0]) board[1][2] = TYPES[2];
+    }
+  }
+
+  function layout() {
+    const wrap = document.querySelector(".board-wrap");
+    const boardPanel = document.querySelector(".board-panel");
+    const mobile = matchMedia("(max-width: 850px)").matches;
+    let available = mobile
+      ? Math.max(100, boardPanel.clientWidth - 20)
+      : Math.max(100, Math.min(boardPanel.clientHeight - 24, boardPanel.clientWidth - 24));
+    available = Math.round(available);
+    wrap.style.width = wrap.style.height = available + "px";
+    cell = available / size;
+    if (!animating) {
+      for (let r=0; r<size; r++) {
+        for (let c=0; c<size; c++) {
+          const tile = tileGrid[r]?.[c];
+          if (tile) setTileVisual(tile, r, c);
+        }
+      }
+    }
+  }
+
+  function tileAt(r,c) {
+    return (r>=0 && r<size && c>=0 && c<size) ? (tileGrid[r]?.[c] || null) : null;
+  }
+
+  function setTileVisual(tile, r, c) {
+    tile.dataset.row = r;
+    tile.dataset.col = c;
+    tile.style.width = tile.style.height = cell + "px";
+    tile.style.transform = `translate3d(${c*cell}px,${r*cell}px,0)`;
+    const fruit = tile.querySelector(".fruit");
+    if (fruit) {
+      fruit.style.fontSize = cell * .77 + "px";
+      fruit.style.borderRadius = cell * .24 + "px";
+    }
+  }
+
+  // 原子交换 board、tileGrid 以及 DOM dataset，保证数据与视图绝对一致
+  function swapGridData(r1, c1, r2, c2) {
+    [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+    const t1 = tileGrid[r1]?.[c1] || null;
+    const t2 = tileGrid[r2]?.[c2] || null;
+    tileGrid[r1][c1] = t2;
+    tileGrid[r2][c2] = t1;
+    if (t1) { t1.dataset.row = r2; t1.dataset.col = c2; }
+    if (t2) { t2.dataset.row = r1; t2.dataset.col = c1; }
+    return [t1, t2];
+  }
+
+  function createTile(type, r, c) {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.dataset.type = type;
+    tile.dataset.row = r;
+    tile.dataset.col = c;
+    tile.innerHTML = `<div class="fruit" title="${TYPE_NAMES[type]}" aria-label="${TYPE_NAMES[type]}">${SVG[type]}</div>`;
+    tileLayer.appendChild(tile);
+    if (!tileGrid[r]) tileGrid[r] = Array(size).fill(null);
+    tileGrid[r][c] = tile;
+    setTileVisual(tile, r, c);
+    return tile;
+  }
+
+  function renderBoard() {
+    tileGrid.length = 0;
+    for (let r=0; r<size; r++) tileGrid[r] = Array(size).fill(null);
+    tileLayer.innerHTML = "";
+    board.forEach((row, r) => row.forEach((type, c) => createTile(type, r, c)));
+    layout();
+  }
+
+  function findMatches() {
+    const marked = new Set();
+    for (let r=0; r<size; r++) {
+      let start = 0;
+      for (let c=1; c<=size; c++) {
+        if (c<size && board[r][c] && board[r][c]===board[r][start]) continue;
+        if (c-start>=3 && board[r][start]) for (let x=start; x<c; x++) marked.add(key(r,x));
+        start = c;
+      }
+    }
+    for (let c=0; c<size; c++) {
+      let start = 0;
+      for (let r=1; r<=size; r++) {
+        if (r<size && board[r][c] && board[r][c]===board[start][c]) continue;
+        if (r-start>=3 && board[start][c]) for (let y=start; y<r; y++) marked.add(key(y,c));
+        start = r;
+      }
+    }
+    return marked;
+  }
+
+  function findMoves() {
+    const found = [];
+    for (let r=0; r<size; r++) for (let c=0; c<size; c++) {
+      if (c<size-1) {
+        [board[r][c], board[r][c+1]] = [board[r][c+1], board[r][c]];
+        if (findMatches().size) found.push([r,c,r,c+1]);
+        [board[r][c], board[r][c+1]] = [board[r][c+1], board[r][c]];
+      }
+      if (r<size-1) {
+        [board[r][c], board[r+1][c]] = [board[r+1][c], board[r][c]];
+        if (findMatches().size) found.push([r,c,r+1,c]);
+        [board[r][c], board[r+1][c]] = [board[r+1][c], board[r][c]];
+      }
+    }
+    return found;
+  }
+
+  async function swapAndCheck(a, b, alreadySwapped=false, force=false) {
+    if ((busy && !force) || !started || helpPaused) return;
+    const token = runToken;
+    busy = true;
+    keyboardLocked = false;
+    clearHint();
+    const [r1,c1] = a, [r2,c2] = b;
+    let t1, t2;
+
+    if (!alreadySwapped) {
+      [t1, t2] = swapGridData(r1, c1, r2, c2);
+      if (t1) { t1.classList.add("swapping"); setTileVisual(t1, r2, c2); }
+      if (t2) { t2.classList.add("swapping"); setTileVisual(t2, r1, c1); }
+      await sleep(175);
+      if (token !== runToken) return;
+      t1?.classList.remove("swapping");
+      t2?.classList.remove("swapping");
+    }
+
+    if (!findMatches().size) {
+      // 回滚到交换前的状态（t1 现在在 (r2,c2)，t2 在 (r1,c1)）
+      const [backA, backB] = swapGridData(r2, c2, r1, c1);
+      if (backA) { backA.classList.add("swapping"); setTileVisual(backA, r1, c1); }
+      if (backB) { backB.classList.add("swapping"); setTileVisual(backB, r2, c2); }
+      playSound("bad");
+      $("mascot").classList.add("ooops");
+      setTimeout(() => $("mascot").classList.remove("ooops"), 500);
+      say("这个方向没有连成三个哦～");
+      await sleep(175);
+      if (token !== runToken) return;
+      [backA, backB].forEach(t => {
+        t?.classList.remove("swapping");
+        t?.classList.add("bad");
+      });
+      showInvalidFeedback(r1, c1, r2, c2);
+      await sleep(220);
+      if (token !== runToken) return;
+      backA?.classList.remove("bad");
+      backB?.classList.remove("bad");
+      busy = false;
+      selected = null;
+      updateSelection();
+      scheduleHint();
+      return;
+    }
+
+    moves = Math.max(0, moves - 1);
+    updateStats();
+    playSound("swap");
+    await resolveMatches(token);
+    if (token === runToken && !busy) checkFinish();
+  }
+
+  function showInvalidFeedback(r1, c1, r2, c2) {
+    const mx = (c1+c2)/2, my = (r1+r2)/2;
+    const ring = document.createElement("i");
+    ring.className = "invalid-feedback";
+    ring.style.left = ((mx+.5)*cell) + "px";
+    ring.style.top = ((my+.5)*cell) + "px";
+    fxLayer.appendChild(ring);
+    setTimeout(() => ring.remove(), 460);
+    const label = document.createElement("div");
+    label.className = "invalid-label";
+    label.textContent = "没有连成 3 个";
+    label.style.left = ((mx+.5)*cell) + "px";
+    label.style.top = ((my+.2)*cell) + "px";
+    fxLayer.appendChild(label);
+    setTimeout(() => label.remove(), 620);
+  }
+
+  async function resolveMatches(token=runToken) {
+    let cascade = 0;
+    while (token === runToken) {
+      const matches = findMatches();
+      if (!matches.size) break;
+      cascade++;
+      playSound("pop");
+      const points = matches.size * 10 * cascade;
+      const center = [...matches][Math.floor(matches.size/2)];
+      addScore(points, Math.floor(center/size), center%size, cascade);
+      matches.forEach(k => {
+        const r = Math.floor(k/size), c = k%size;
+        const type = board[r][c];
+        collected[type] = (collected[type]||0) + 1;
+        const tile = tileAt(r, c);
+        if (tile) {
+          tile.classList.add("pop");
+          particles(tile, type);
+        }
+      });
+      if (cascade > 1) showCombo(cascade);
+      updateStats();
+      updateTargets();
+      await sleep(175);
+      if (token !== runToken) return;
+      await collapseBoard(matches, token);
+      if (token !== runToken) return;
+    }
+    if (token !== runToken) return;
+    if (!findMoves().length) {
+      toast("没有可消除的组合了，噜噜正在重新整理～");
+      await sleep(180);
+      if (token !== runToken) return;
+      shuffleBoard();
+      await sleep(180);
+      if (token !== runToken) return;
+    }
+    busy = false;
+    updateSelection();
+    scheduleHint();
+  }
+
+  // 真正的列下落动画：存活果实保留 DOM 原位下落，仅新果实从上方滑入
+  async function collapseBoard(matches, token=runToken) {
+    animating = true;
+    const toMove = [];
+
+    for (const k of matches) {
+      const r = Math.floor(k/size), c = k%size;
+      const oldTile = tileGrid[r]?.[c];
+      if (oldTile) oldTile.remove();
+      tileGrid[r][c] = null;
+      board[r][c] = null;
+    }
+
+    let maxDuration = 220;
+    for (let c=0; c<size; c++) {
+      let write = size - 1;
+      for (let r=size-1; r>=0; r--) {
+        if (board[r][c] === null) continue;
+        const tile = tileGrid[r][c];
+        if (write !== r) {
+          board[write][c] = board[r][c];
+          board[r][c] = null;
+          tileGrid[write][c] = tile;
+          tileGrid[r][c] = null;
+          if (tile) {
+            const dist = write - r;
+            const ms = Math.min(320, 145 + dist * 34);
+            maxDuration = Math.max(maxDuration, ms);
+            tile.dataset.row = write;
+            tile.dataset.col = c;
+            toMove.push({ tile, r: write, c, ms, delay: c * 10 });
+          }
+        }
+        write--;
+      }
+      const spawnCount = write + 1;
+      for (let r=write; r>=0; r--) {
+        const type = randomType();
+        board[r][c] = type;
+        const startRow = r - spawnCount;
+        const tile = createTile(type, r, c);
+        tile.style.transition = "none";
+        tile.style.transform = `translate3d(${c*cell}px,${startRow*cell}px,0)`;
+        tile.classList.add("spawning");
+        const ms = Math.min(350, 170 + spawnCount * 32);
+        maxDuration = Math.max(maxDuration, ms + c * 10);
+        toMove.push({ tile, r, c, ms, delay: c * 10 });
+      }
+    }
+
+    if (toMove.length) {
+      // 强制浏览器先应用起始位置
+      void tileLayer.offsetHeight;
+      for (const item of toMove) {
+        item.tile.classList.add("falling");
+        item.tile.style.transition = `transform ${item.ms}ms cubic-bezier(.22,.82,.35,1) ${item.delay}ms`;
+        item.tile.style.transform = `translate3d(${item.c*cell}px,${item.r*cell}px,0)`;
+      }
+      await sleep(maxDuration + 35);
+    }
+
+    if (token !== runToken) return;
+    for (const item of toMove) {
+      item.tile.classList.remove("falling", "spawning");
+      item.tile.style.transition = "";
+      setTileVisual(item.tile, item.r, item.c);
+    }
+    animating = false;
+  }
+
+  function shuffleBoard() {
+    let ok = false;
+    for (let attempt=0; attempt<80; attempt++) {
+      const flat = board.flat();
+      for (let i=flat.length-1; i>0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [flat[i], flat[j]] = [flat[j], flat[i]];
+      }
+      for (let i=0; i<flat.length; i++) board[Math.floor(i/size)][i%size] = flat[i];
+      if (!findMatches().size && findMoves().length) {
+        ok = true;
+        break;
+      }
+    }
+    if (!ok) makeBoard();
+    renderBoard();
+    playSound("shuffle");
+    say("呼～换一个排列试试！");
+  }
+
+  function addScore(points, r, c, cascade=1) {
+    score += points;
+    updateStats();
+    const float = document.createElement("div");
+    float.className = "float-score";
+    float.textContent = `+${points}${cascade>1?" ×"+cascade:""}`;
+    float.style.left = (c+.5)*cell + "px";
+    float.style.top = (r+.3)*cell + "px";
+    fxLayer.appendChild(float);
+    setTimeout(() => float.remove(), 700);
+    const delta = $("scoreDelta");
+    delta.textContent = `+${points}`;
+    delta.style.opacity = 1;
+    clearTimeout(addScore.timer);
+    addScore.timer = setTimeout(() => delta.style.opacity = 0, 550);
+  }
+
+  function showCombo(number) {
+    const names = ["","","甜甜连击！","南瓜暴击！","噜噜起飞！","超神采摘！"];
+    const el = document.createElement("div");
+    el.className = "combo";
+    el.textContent = names[Math.min(number, 5)];
+    fxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 850);
+  }
+
+  function particles(tile, type) {
+    const palette = {
+      pumpkin:["#f49124","#ffc34d","#8bb54c"],
+      carrot:["#ef781b","#ffb452","#69a745"],
+      strawberry:["#ef4059","#ff8390","#ffc95c"],
+      corn:["#ffd22c","#fff079","#77ac47"],
+      blueberry:["#4f68c7","#92b1f4","#6cac58"],
+      pear:["#8fc347","#d6eb8a","#579739"]
+    }[type];
+    const r = Number(tile.dataset.row), c = Number(tile.dataset.col);
+    const left = c * cell, top = r * cell;
+    for (let i=0; i<7; i++) {
+      const p = document.createElement("i");
+      p.className = "particle";
+      p.style.left = (left + cell*.5) + "px";
+      p.style.top = (top + cell*.5) + "px";
+      p.style.background = palette[i%3];
+      p.style.setProperty("--dx", `${(Math.random()-.5)*cell*1.4}px`);
+      p.style.setProperty("--dy", `${(Math.random()-.6)*cell*1.2}px`);
+      fxLayer.appendChild(p);
+      setTimeout(() => p.remove(), 650);
+    }
+  }
+
+  function updateSelection() {
+    document.querySelectorAll(".tile.selected, .tile.keyboard-lock").forEach(el => el.classList.remove("selected", "keyboard-lock"));
+    if (selected) {
+      const t = tileAt(selected[0], selected[1]);
+      if (t) {
+        t.classList.add("selected");
+        if (keyboardLocked) t.classList.add("keyboard-lock");
+      }
+    }
+  }
+
+  function scheduleHint() {
+    clearHint();
+    if (!started || busy || helpPaused) return;
+    hintTimer = setTimeout(() => {
+      if (!started || busy || helpPaused || selected) return;
+      const options = findMoves();
+      if (options.length) {
+        const [r1,c1,r2,c2] = options[0];
+        tileAt(r1, c1)?.classList.add("hint");
+        tileAt(r2, c2)?.classList.add("hint");
+      }
+    }, 4500);
+  }
+
+  function clearHint() {
+    clearTimeout(hintTimer);
+    boardEl.querySelectorAll(".hint").forEach(el => el.classList.remove("hint"));
+  }
+
+  function handlePointerDown(e) {
+    if (e.target.closest(".overlay") || !e.target.closest(".tile")) { pointerClick = null; return; }
+    if (busy || !started || helpPaused || swipe || (e.pointerType==="mouse" && e.button!==0)) return;
+    const tile = e.target.closest(".tile");
+    clearHint();
+    const r = Number(tile.dataset.row), c = Number(tile.dataset.col);
+    swipe = {
+      r, c, x: e.clientX, y: e.clientY, pointerId: e.pointerId, tile,
+      visual: { left: c * cell, top: r * cell },
+      lastDx: 0, lastDy: 0, neighbor: null, pendingDx: 0, pendingDy: 0
+    };
+    pointerClick = e.pointerType==="mouse" ? { tile, x: e.clientX, y: e.clientY, downTime: performance.now() } : null;
+    tile.classList.add("grabbed");
+    try { tileLayer.setPointerCapture(e.pointerId); } catch {}
+    e.preventDefault();
+  }
+
+  function handlePointerMove(e) {
+    if (!swipe || e.pointerId !== swipe.pointerId) return;
+    const dx = clamp(e.clientX - swipe.x, -cell, cell);
+    const dy = clamp(e.clientY - swipe.y, -cell, cell);
+    const dist = Math.max(Math.abs(dx), Math.abs(dy));
+    if (dist > Math.max(2, cell*.03)) {
+      e.preventDefault();
+      swipe.pendingDx = dx;
+      swipe.pendingDy = dy;
+      if (!dragRaf) dragRaf = requestAnimationFrame(() => {
+        dragRaf = 0;
+        if (swipe) updateDragVisual(swipe.pendingDx, swipe.pendingDy);
+      });
+    }
+    if (dist < Math.max(10, cell*.24)) return;
+    if (!busy && !swapping) {
+      let nr = swipe.r, nc = swipe.c;
+      if (Math.abs(dx) > Math.abs(dy)) nc += Math.sign(dx);
+      else nr += Math.sign(dy);
+      if (nr>=0 && nr<size && nc>=0 && nc<size && (nr!==swipe.r || nc!==swipe.c)) {
+        const start = [swipe.r, swipe.c];
+        finishSwipe(false);
+        selected = null;
+        keyboardLocked = false;
+        updateSelection();
+        beginDragSwap(start, [nr, nc]);
+      }
+    }
+  }
+
+  function updateDragVisual(dx, dy) {
+    const tile = swipe.tile;
+    let nx = 0, ny = 0;
+    if (Math.abs(dx) > Math.abs(dy)) nx = Math.sign(dx);
+    else ny = Math.sign(dy);
+    const primaryDist = Math.max(0, Math.min(cell, Math.abs(nx ? dx : dy)));
+    if (nx || ny) {
+      const nr = swipe.r + ny, nc = swipe.c + nx;
+      const neighbor = tileAt(nr, nc);
+      if (swipe.neighbor && swipe.neighbor !== neighbor) resetDragNeighbor(swipe.neighbor);
+      swipe.neighbor = neighbor;
+      if (neighbor) {
+        const follow = .94;
+        neighbor.style.transition = "none";
+        neighbor.style.transform = `translate3d(${(nc*cell - nx*primaryDist*follow)}px,${(nr*cell - ny*primaryDist*follow)}px,0)`;
+        neighbor.style.zIndex = "3";
+      }
+    } else if (swipe.neighbor) {
+      resetDragNeighbor(swipe.neighbor);
+      swipe.neighbor = null;
+    }
+    tile.style.transition = "none";
+    tile.style.zIndex = "7";
+    const clampedLeft = clamp(swipe.visual.left + (nx ? dx : 0), -cell * .08, (size - .92) * cell);
+    const clampedTop = clamp(swipe.visual.top + (ny ? dy : 0), -cell * .08, (size - .92) * cell);
+    tile.style.transform = `translate3d(${clampedLeft}px,${clampedTop}px,0)`;
+    const turned = .18 + primaryDist / cell * .82;
+    const fruit = tile.querySelector(".fruit");
+    if (fruit) {
+      fruit.style.transform = `scaleX(${nx?1+turned*.07:1-turned*.06}) scaleY(${ny?1+turned*.07:1-turned*.06}) rotate(${nx||ny?Math.sign(nx?dx:dy)*turned*4:0}deg)`;
+    }
+    swipe.lastDx = dx;
+    swipe.lastDy = dy;
+  }
+
+  function resetDragNeighbor(neighbor) {
+    neighbor.style.transition = "none";
+    neighbor.style.transform = `translate3d(${Number(neighbor.dataset.col)*cell}px,${Number(neighbor.dataset.row)*cell}px,0)`;
+    neighbor.style.zIndex = "";
+  }
+
+  function finishSwipe(restoreVisual=true) {
+    if (!swipe) return;
+    const active = swipe;
+    swipe = null;
+    cancelAnimationFrame(dragRaf);
+    dragRaf = 0;
+    try { tileLayer.releasePointerCapture(active.pointerId); } catch {}
+    active.tile?.classList.remove("grabbed");
+    const fruit = active.tile?.querySelector(".fruit");
+    if (fruit) fruit.style.transform = "";
+    if (active.neighbor) resetDragNeighbor(active.neighbor);
+    if (active.tile) active.tile.style.zIndex = "";
+    if (restoreVisual && active.tile) {
+      active.tile.style.transition = "transform .16s cubic-bezier(.2,.8,.3,1)";
+      setTileVisual(active.tile, active.r, active.c);
+      setTimeout(() => { if (active.tile) active.tile.style.transition = ""; }, 180);
+    }
+  }
+
+  function beginDragSwap(a, b) {
+    if (swapping || busy || !started || helpPaused) return;
+    const [r1,c1] = a, [r2,c2] = b;
+    const t1 = tileAt(r1, c1), t2 = tileAt(r2, c2);
+    if (!t1 || !t2) return;
+    swapping = true;
+    busy = true;
+    clearHint();
+    swapGridData(r1, c1, r2, c2);
+    [t1, t2].forEach(t => {
+      t.classList.remove("grabbed");
+      t.style.opacity = "";
+      const f = t.querySelector(".fruit");
+      if (f) f.style.transform = "";
+    });
+    t1.style.transition = "transform .15s cubic-bezier(.2,.75,.3,1)";
+    t2.style.transition = "transform .15s cubic-bezier(.2,.75,.3,1)";
+    t2.style.zIndex = "5";
+    t1.style.zIndex = "7";
+    setTileVisual(t1, r2, c2);
+    setTileVisual(t2, r1, c1);
+    const token = runToken;
+    setTimeout(() => {
+      if (token !== runToken) { swapping = false; return; }
+      t1.style.transition = "";
+      t2.style.transition = "";
+      t1.style.zIndex = "";
+      t2.style.zIndex = "";
+      swapping = false;
+      swapAndCheck(a, b, true, true).catch(error => {
+        console.error("LULU_ERROR", error);
+        busy = false;
+        swapping = false;
+        animating = false;
+        renderBoard();
+      });
+    }, 155);
+  }
+
+  function handlePointerUp(e) {
+    if (!swipe || busy || (e.pointerId !== undefined && e.pointerId !== swipe.pointerId)) {
+      if (e.pointerType === "mouse") pointerClick = null;
+      return;
+    }
+    const { r, c, tile, x, y } = swipe;
+    const didMove = Math.max(Math.abs(e.clientX - x), Math.abs(e.clientY - y)) >= Math.max(6, cell*.1);
+    finishSwipe(true);
+    if (didMove || (e.pointerType==="mouse" && (pointerClick?.tile!==tile || performance.now()-pointerClick.downTime>850))) {
+      pointerClick = null;
+      return;
+    }
+    pointerClick = null;
+    keyboardLocked = false;
+    if (!selected) { selected = [r,c]; updateSelection(); playSound("tap"); return; }
+    if (selected[0]===r && selected[1]===c) { selected = null; updateSelection(); scheduleHint(); return; }
+    if (Math.abs(selected[0]-r) + Math.abs(selected[1]-c) === 1) {
+      const first = selected;
+      selected = null;
+      updateSelection();
+      swapAndCheck(first, [r,c]);
+      return;
+    }
+    selected = [r,c];
+    updateSelection();
+    playSound("tap");
+  }
+
+  function startLevel(index, showOverlay=false) {
+    runToken++;
+    clearTimeout(finishTimer);
+    clearHint();
+    finishSwipe(false);
+    pointerClick = null;
+    swapping = false;
+    animating = false;
+    helpPaused = false;
+    overlayRestoreState = null;
+    keyboardLocked = false;
+    level = index;
+    score = 0;
+    collected = {};
+    busy = false;
+    selected = null;
+    started = !showOverlay;
+    moves = LEVELS[level].moves;
+    fxLayer.innerHTML = "";
+    $("mascot").classList.remove("jump", "ooops");
+    makeBoard();
+    renderBoard();
+    updateStats();
+    updateTargets();
+    updateLevelInfo();
+    $("overlay").classList.add("hidden");
+    if (showOverlay) showStartDialog();
+    else scheduleHint();
+    say(CHARACTERS[character].phrase[0]);
+  }
+
+  function updateLevelInfo() {
+    const lv = LEVELS[level];
+    $("levelTag").textContent = `LEVEL ${String(level+1).padStart(2,"0")}`;
+    $("mobileLevel").textContent = `LEVEL ${String(level+1).padStart(2,"0")}`;
+    $("levelName").textContent = lv.name;
+    $("mobileMission").textContent = lv.mission;
+    $("missionText").textContent = lv.mission;
+    const levelBtnsHtml = LEVELS.map((l,i) =>
+      `<button data-level="${i}" class="${i===level?"current":""} ${completed.has(i)?"done":""}" ${i+1>unlocked?"disabled":""} title="${i+1>unlocked?"完成上一关后解锁":l.name}">${i+1>unlocked?"🔒":(completed.has(i)?"✓":i+1)}</button>`
+    ).join("");
+    $("levelButtons").innerHTML = levelBtnsHtml;
+    $("mobileLevelButtons").innerHTML = levelBtnsHtml;
+  }
+
+  function updateStats() {
+    $("score").textContent = score.toLocaleString();
+    $("moves").textContent = moves;
+    $("mobileStripScore").textContent = score.toLocaleString();
+    $("mobileStripSteps").textContent = moves;
+    $("mobileControlsScore").textContent = score.toLocaleString();
+    $("mobileControlsSteps").textContent = moves;
+  }
+
+  function updateTargets() {
+    const goals = LEVELS[level].goals;
+    const html = Object.entries(goals).map(([type, need]) => {
+      const n = collected[type] || 0;
+      const done = n >= need;
+      return `<div class="target-fruit ${done?"done":""}" title="${TYPE_NAMES[type]}">${SVG[type]}<b>${done?"✓":`${n}/${need}`}</b></div>`;
+    }).join("");
+    $("targets").innerHTML = html;
+    $("mobileTargets").innerHTML = html;
+    $("mobileStripTargets").innerHTML = html;
+    const doneCount = Object.entries(goals).reduce((a,[t,n]) => a + Math.min(collected[t]||0, n), 0);
+    const total = Object.values(goals).reduce((a,n) => a + n, 0);
+    $("progressBar").style.width = Math.min(100, doneCount/total*100) + "%";
+  }
+
+  function isComplete() {
+    return Object.entries(LEVELS[level].goals).every(([type, need]) => (collected[type]||0) >= need);
+  }
+
+  function checkFinish() {
+    clearTimeout(finishTimer);
+    if (isComplete()) {
+      started = false;
+      clearHint();
+      completed.add(level);
+      unlocked = Math.max(unlocked, Math.min(LEVELS.length, level+2));
+      localStorage.setItem("lulu-completed", JSON.stringify([...completed]));
+      localStorage.setItem("lulu-unlocked", unlocked);
+      playSound("win");
+      $("mascot").classList.add("jump");
+      setTimeout(() => $("mascot").classList.remove("jump"), 600);
+      const last = level === LEVELS.length - 1;
+      const token = runToken;
+      updateLevelInfo();
+      updateTargets();
+      finishTimer = setTimeout(() => {
+        if (token !== runToken) return;
+        $("overlayEmoji").textContent = last ? "🏆" : "🎃";
+        $("overlayTitle").textContent = last ? "整个南瓜园大丰收！" : "采摘任务完成！";
+        $("overlayText").textContent = last
+          ? `最终得分 ${score.toLocaleString()}。噜噜和噜妹都为你骄傲！`
+          : `得分 ${score.toLocaleString()}，还剩 ${moves} 步。下一片果田正在等你！`;
+        $("overlayBtn").textContent = last ? "再玩一次" : "前往下一关 →";
+        $("overlaySecondary").style.display = "inline-block";
+        $("overlaySecondary").textContent = "查看棋盘";
+        $("overlayBtn").onclick = () => { if (last) startLevel(0, false); else startLevel(level+1, false); };
+        $("overlaySecondary").onclick = () => $("overlay").classList.add("hidden");
+        $("overlay").classList.remove("hidden");
+      }, 420);
+    } else if (moves <= 0) {
+      started = false;
+      clearHint();
+      playSound("lose");
+      $("overlayEmoji").textContent = "🥺";
+      $("overlayTitle").textContent = "还差一点点！";
+      $("overlayText").textContent = `本局得分 ${score.toLocaleString()}。${CHARACTERS[character].name}相信你，再试一次一定可以！`;
+      $("overlayBtn").textContent = "再摘一次";
+      $("overlaySecondary").style.display = "inline-block";
+      $("overlaySecondary").textContent = "换角色重开";
+      $("overlayBtn").onclick = () => startLevel(level, false);
+      $("overlaySecondary").onclick = () => {
+        setCharacter(character==="lulu"?"lumei":"lulu", false);
+        startLevel(level, false);
+      };
+      $("overlay").classList.remove("hidden");
+    }
+  }
+
+  function showStartDialog() {
+    $("overlayEmoji").textContent = "🎃";
+    $("overlayTitle").textContent = "噜噜消消乐";
+    $("overlayText").textContent = `帮${CHARACTERS[character].name}把果篮装满吧！点击或滑动交换相邻果实，连成三个即可消除。`;
+    $("overlayBtn").textContent = "开始采摘";
+    $("overlaySecondary").style.display = "none";
+    $("overlayBtn").onclick = () => {
+      started = true;
+      $("overlay").classList.add("hidden");
+      playSound("ready");
+      scheduleHint();
+    };
+    $("overlay").classList.remove("hidden");
+  }
+
+  function showHelp() {
+    if (helpPaused) return;
+    const overlay = $("overlay");
+    if (!overlay.classList.contains("hidden")) {
+      overlayRestoreState = {
+        emoji: $("overlayEmoji").textContent,
+        title: $("overlayTitle").textContent,
+        html: $("overlayText").innerHTML,
+        btn: $("overlayBtn").textContent,
+        onclick: $("overlayBtn").onclick,
+        secondaryDisplay: $("overlaySecondary").style.display,
+        secondaryText: $("overlaySecondary").textContent,
+        secondaryOnclick: $("overlaySecondary").onclick
+      };
+    } else {
+      overlayRestoreState = null;
+    }
+    helpPaused = true;
+    prevBusyBeforeHelp = busy;
+    prevStartedBeforeHelp = started;
+    clearHint();
+    $("overlayEmoji").textContent = "🌱";
+    $("overlayTitle").textContent = "怎么玩？";
+    $("overlayText").innerHTML = "点击或滑动两个相邻果实交换位置，横向或纵向连成 3 个以上即可消除。<br><br>在步数用完前完成本关目标。连续掉落消除会产生甜甜连击！<br><br>键盘操作：方向键移动光标，回车/空格锁定后再按方向键交换。";
+    $("overlayBtn").textContent = "我知道啦";
+    $("overlaySecondary").style.display = "none";
+    $("overlayBtn").onclick = () => {
+      helpPaused = false;
+      busy = prevBusyBeforeHelp;
+      started = prevStartedBeforeHelp;
+      if (overlayRestoreState) {
+        $("overlayEmoji").textContent = overlayRestoreState.emoji;
+        $("overlayTitle").textContent = overlayRestoreState.title;
+        $("overlayText").innerHTML = overlayRestoreState.html;
+        $("overlayBtn").textContent = overlayRestoreState.btn;
+        $("overlayBtn").onclick = overlayRestoreState.onclick;
+        $("overlaySecondary").style.display = overlayRestoreState.secondaryDisplay;
+        $("overlaySecondary").textContent = overlayRestoreState.secondaryText;
+        $("overlaySecondary").onclick = overlayRestoreState.secondaryOnclick;
+        overlayRestoreState = null;
+      } else {
+        overlay.classList.add("hidden");
+        scheduleHint();
+      }
+    };
+    overlay.classList.remove("hidden");
+  }
+
+  function playSound(type) {
+    if (!soundOn) return;
+    try {
+      audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      const now = audio.currentTime;
+      const playTone = (freq, start, duration, wave="triangle", vol=.05) => {
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(vol, start);
+        gain.gain.exponentialRampToValueAtTime(.001, start + duration);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+      };
+      if (type === "win") {
+        playTone(523, now, .12, "triangle", .055);
+        playTone(659, now + .1, .12, "triangle", .055);
+        playTone(784, now + .2, .28, "sine", .06);
+        return;
+      }
+      if (type === "lose") {
+        playTone(293, now, .14, "triangle", .045);
+        playTone(220, now + .12, .26, "triangle", .045);
+        return;
+      }
+      const map = { tap:[440,.045,"sine"], swap:[520,.065,"triangle"], pop:[660,.095,"sine"], bad:[150,.12,"triangle"], shuffle:[340,.14,"triangle"], ready:[523,.12,"sine"] };
+      const [freq, duration, wave] = map[type] || [500,.05,"triangle"];
+      playTone(freq, now, duration, wave, .05);
+    } catch {}
+  }
+
+  document.querySelectorAll(".dialog button").forEach(button => {
+    button.addEventListener("pointerdown", event => event.stopPropagation());
+  });
+  boardEl.addEventListener("pointerdown", handlePointerDown);
+  boardEl.addEventListener("pointermove", handlePointerMove);
+  document.addEventListener("pointerup", handlePointerUp);
+  document.addEventListener("pointerdown", e => {
+    if (e.target.closest(".overlay") || e.target.closest("button")) pointerClick = null;
+  }, true);
+  document.addEventListener("pointercancel", e => {
+    pointerClick = null;
+    if (swipe && (e.pointerId===undefined || e.pointerId===swipe.pointerId)) {
+      finishSwipe(true);
+      selected = null;
+      keyboardLocked = false;
+      updateSelection();
+    }
+  }, true);
+  function toggleSound() {
+    soundOn = !soundOn;
+    const icon = soundOn ? "🔊" : "🔇";
+    $("soundBtn").textContent = icon;
+    document.querySelectorAll("[data-mobile-action=sound]").forEach(el => el.textContent = icon);
+    toast(soundOn ? "声音已开启" : "声音已关闭");
+    if (soundOn) playSound("tap");
+  }
+  function onLevelButtonClick(e) {
+    const b = e.target.closest("button");
+    if (!b || b.disabled || busy) return;
+    startLevel(Number(b.dataset.level), false);
+  }
+  document.querySelectorAll("[data-character]").forEach(btn => btn.addEventListener("click", () => setCharacter(btn.dataset.character)));
+  document.querySelectorAll("[data-mobile-action=sound]").forEach(el => el.addEventListener("click", toggleSound));
+  document.querySelectorAll("[data-mobile-action=help]").forEach(el => el.addEventListener("click", showHelp));
+  document.querySelectorAll("[data-mobile-action=restart]").forEach(el => el.addEventListener("click", () => { if (!busy) startLevel(level, false); }));
+  $("mobileCharacterToggle").addEventListener("click", () => setCharacter(character==="lulu"?"lumei":"lulu"));
+  $("soundBtn").addEventListener("click", toggleSound);
+  $("restartBtn").addEventListener("click", () => { if (!busy) startLevel(level, false); });
+  $("helpBtn").addEventListener("click", showHelp);
+  $("levelButtons").addEventListener("click", onLevelButtonClick);
+  $("mobileLevelButtons").addEventListener("click", onLevelButtonClick);
+  window.addEventListener("resize", () => requestAnimationFrame(layout));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) requestAnimationFrame(layout); });
+  setCharacter(localStorage.getItem("lulu-character") || "lulu", false);
+  startLevel(0, true);
+  document.addEventListener("keydown", e => {
+    if (busy || !started || helpPaused) return;
+    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      clearHint();
+      if (!selected) {
+        selected = [3,3];
+        keyboardLocked = false;
+        updateSelection();
+        return;
+      }
+      const dir = { ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1] }[e.key];
+      const nr = clamp(selected[0] + dir[0], 0, size-1);
+      const nc = clamp(selected[1] + dir[1], 0, size-1);
+      if (keyboardLocked) {
+        if (Math.abs(nr - selected[0]) + Math.abs(nc - selected[1]) === 1) {
+          const prev = selected;
+          selected = null;
+          keyboardLocked = false;
+          updateSelection();
+          swapAndCheck(prev, [nr, nc]);
+        }
+      } else {
+        selected = [nr, nc];
+        updateSelection();
+        playSound("tap");
+      }
+      return;
+    }
+    if ((e.key==="Enter" || e.key===" ") && selected) {
+      e.preventDefault();
+      keyboardLocked = !keyboardLocked;
+      updateSelection();
+      playSound("tap");
+    }
+  });
+</script>
+</body>
+</html>
