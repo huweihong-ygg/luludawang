@@ -56,8 +56,14 @@
     .top-row, .tray-row, .goals, .slots, .footer, .dialog .row, .mascots {
       display: flex;
     }
-    .top-row, .tray-row { align-items: stretch; gap: var(--space-2); }
+    .top-row, .tray-row { align-items: stretch; gap: var(--space-2); min-width: 0; }
+    .top-row { width: 100%; align-items: stretch; }
+    .tray-row {
+      padding: var(--space-2) var(--space-3);
+      background: #f1dfc2;
+    }
     .level-badge {
+      flex: 0 0 auto;
       min-width: 3.3rem;
       border-radius: var(--radius-md);
       background: #c9843d;
@@ -69,23 +75,51 @@
       line-height: 1.15;
       box-shadow: 0 .18rem 0 #a86a2c;
     }
-    .goals { flex: 1; gap: .28rem; min-width: 0; }
+    .goals {
+      flex: 1 1 auto;
+      gap: var(--space-2);
+      min-width: 0;
+    }
     .goal {
-      flex: 1;
+      flex: 1 1 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: .28rem;
-      padding: var(--space-1) .35rem;
+      justify-content: center;
+      gap: var(--space-1);
+      padding: var(--space-2) var(--space-2) var(--space-2);
       border-radius: var(--radius-md);
-      background: var(--panel);
-      border: 2px solid #efd7b4;
+      background: linear-gradient(#fffdf8, #fff4e4);
+      border: 2px solid #e4c49a;
+      box-shadow: 0 .14rem 0 #d7b48a;
       min-width: 0;
     }
     .goal.done { background: #e7f3d4; border-color: #b7d48a; }
     .goal.bump { animation: bump .28s ease; }
-    .goal img { width: 1.7rem; height: 1.7rem; object-fit: contain; flex: 0 0 auto; }
-    .goal b { display: block; font-size: .64rem; white-space: nowrap; }
-    .goal span { color: var(--teal); font-weight: 900; font-size: .74rem; }
+    .goal b { font-size: 1rem; line-height: 1.15; }
+    .goal-count {
+      min-width: 3.1rem;
+      padding: .08rem .45rem;
+      border-radius: 999px;
+      background: #d8f3ee;
+      color: var(--teal);
+      font-weight: 900;
+      font-size: .74rem;
+      text-align: center;
+    }
+    .goal-bar {
+      display: block;
+      width: 72%;
+      height: .28rem;
+      border-radius: 999px;
+      background: #f0e0c8;
+      overflow: hidden;
+    }
+    .goal-bar i {
+      display: block;
+      height: 100%;
+      background: var(--teal);
+    }
     .ad-btn, .icon-btn {
       display: grid;
       place-items: center;
@@ -148,8 +182,9 @@
       background: transparent;
       transform: rotate(var(--rot, 0deg));
       transform-origin: center;
-      filter: drop-shadow(0 .22rem .16rem rgba(70, 42, 18, .32));
+      filter: drop-shadow(0 .28rem .18rem rgba(70, 42, 18, .4));
       transition: transform .16s ease, filter .16s ease, opacity .16s ease;
+      pointer-events: none;
     }
     .item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
     .item.blocked { filter: brightness(.9) drop-shadow(0 .12rem .08rem rgba(70, 42, 18, .22)); }
@@ -207,6 +242,26 @@
       background: #fff;
       border: 2px solid #f0d7b0;
     }
+    .mascots.celebrate img {
+      width: 5.4rem;
+      height: 5.4rem;
+      animation: cheer .7s ease-in-out infinite alternate;
+    }
+    .mascots.celebrate img:last-child { animation-delay: .12s; }
+    .speech-line {
+      margin: 0 0 .7rem;
+      padding: .45rem .7rem;
+      border-radius: .8rem;
+      background: #fff4d8;
+      color: #b56a1d;
+      font-size: .78rem;
+      font-weight: 900;
+    }
+    .speech-line[hidden] { display: none; }
+    @keyframes cheer {
+      from { transform: translateY(0) rotate(-3deg); }
+      to { transform: translateY(-.35rem) rotate(3deg); }
+    }
     .dialog h2 { margin: .2rem 0; }
     .dialog p { margin: 0 0 1rem; color: var(--muted); font-size: .82rem; line-height: 1.55; }
     .dialog .row { justify-content: center; gap: var(--space-2); }
@@ -253,22 +308,6 @@
         <div class="top-row">
           <div class="level-badge" id="levelBadge">关卡<br>1</div>
           <div class="goals" id="goalList"></div>
-          <button class="icon-btn" id="musicBtn" title="音乐" aria-label="音乐">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4zm11.5 2a3.5 3.5 0 0 0-1.8-3.1v6.2A3.5 3.5 0 0 0 15.5 12zm-1.8-7.2v2.1a6 6 0 0 1 0 10.2v2.1a8 8 0 0 0 0-14.4z"/></svg>
-          </button>
-          <button class="ad-btn" id="adBtn">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-            广告解锁
-          </button>
-        </div>
-        <div class="tray-row">
-          <div class="slots" id="slots"></div>
-          <button class="tool-btn" id="undoBtn" title="撤回" aria-label="撤回">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>
-          </button>
-          <button class="tool-btn" id="hintBtn" title="提示" aria-label="提示">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6v-1.5H9V21zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
-          </button>
         </div>
       </header>
 
@@ -276,12 +315,13 @@
         <div class="scene" id="scene"></div>
         <div class="overlay" id="overlay">
           <div class="dialog">
-            <div class="mascots">
-              <img src="assets/lulu.png" alt="噜噜">
-              <img src="assets/lumei.png" alt="噜妹">
+            <div class="mascots" id="mascotRow">
+              <img id="mascotA" src="assets/lulu.png" alt="噜噜">
+              <img id="mascotB" src="assets/lumei.png" alt="噜妹">
             </div>
+            <p class="speech-line" id="mascotSpeech" hidden></p>
             <h2 id="overlayTitle">房间整理</h2>
-            <p id="overlayText">房间太乱了。先拿走最上面的东西，把任务物品收齐。</p>
+            <p id="overlayText">房间太乱了。先收顶部两个分类，收满一个后会出来下一个。</p>
             <div class="row">
               <button class="primary" id="overlayBtn">开始整理</button>
               <button class="secondary" id="overlaySecondary" hidden>重置</button>
@@ -289,6 +329,16 @@
           </div>
         </div>
       </section>
+
+      <div class="tray-row">
+        <div class="slots" id="slots"></div>
+        <button class="tool-btn" id="undoBtn" title="撤回" aria-label="撤回">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>
+        </button>
+        <button class="tool-btn" id="hintBtn" title="提示" aria-label="提示">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6v-1.5H9V21zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        </button>
+      </div>
 
       <footer class="footer">
         <button id="resetBtn">重置</button>
@@ -345,10 +395,18 @@
     let started = false;
     /** 本局是否用过广告扩容。 */
     let usedAd = false;
-    /** 遮挡判定时收缩比例，与关卡生成保持一致。 */
-    const HIT_PAD = window.TidyGen.hitPad;
     /** 背景音乐开关。 */
     let musicOn = true;
+    /** 各素材透明通道，按肉眼可见像素判断遮挡和点击。 */
+    const alphaMasks = {};
+    /** 透明度低于该值视为空白，点击可穿透到下面的物品。 */
+    const ALPHA_HIT = 28;
+    /** 判断上层是否压住下层可见像素时的采样格数。 */
+    const COVER_SAMPLES = 9;
+    /** 下层至少这么多个可见采样点被压住，才判定为盖住。 */
+    const COVER_MIN_HITS = 4;
+    /** 下层可见采样点被压住的最低比例，边缘轻轻擦到仍可拿。 */
+    const COVER_MIN_RATIO = 0.18;
     /** Web Audio 上下文，需在用户点击后创建。 */
     let audioCtx = null;
     /** 背景音乐循环计时器。 */
@@ -363,34 +421,185 @@
       return activeLevel;
     }
 
-    /** 收缩后的矩形重叠，减少透明边误挡。 */
-    function overlaps(a, b) {
-      const ax1 = a.x + a.width * HIT_PAD;
-      const ay1 = a.y + a.height * HIT_PAD;
-      const ax2 = a.x + a.width * (1 - HIT_PAD);
-      const ay2 = a.y + a.height * (1 - HIT_PAD);
-      const bx1 = b.x + b.width * HIT_PAD;
-      const by1 = b.y + b.height * HIT_PAD;
-      const bx2 = b.x + b.width * (1 - HIT_PAD);
-      const by2 = b.y + b.height * (1 - HIT_PAD);
-      return ax1 < bx2 && ax2 > bx1 && ay1 < by2 && ay2 > by1;
+    /** 读取一张素材的透明通道，失败时记为空，后续退回旋转矩形判定。 */
+    function loadAlphaMask(name) {
+      if (Object.prototype.hasOwnProperty.call(alphaMasks, name)) return Promise.resolve(alphaMasks[name]);
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          alphaMasks[name] = { width: canvas.width, height: canvas.height, data: pixels.data };
+          resolve(alphaMasks[name]);
+        };
+        img.onerror = () => {
+          alphaMasks[name] = null;
+          resolve(null);
+        };
+        img.src = "assets/tidy/" + name + ".png";
+      });
     }
 
-    /** 只有没被更高层物品压住的物件才能拿。 */
+    /** 预加载全部素材透明通道，完成后按可见像素重绘遮挡。 */
+    function preloadAlphaMasks() {
+      return Promise.all(Object.keys(ITEM_NAMES).map(loadAlphaMask)).then(() => {
+        if (activeLevel) renderScene();
+      });
+    }
+
+    /** 把指针位置换算成设计稿坐标。 */
+    function scenePointFromEvent(event) {
+      const rect = $("scene").getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) / rect.width * window.TidyGen.designWidth,
+        y: (event.clientY - rect.top) / rect.height * window.TidyGen.designHeight
+      };
+    }
+
+    /** 把设计稿坐标转到物品未旋转前的局部坐标；点在盒子外则返回空。 */
+    function localPointInItem(item, x, y) {
+      const cx = item.x + item.width / 2;
+      const cy = item.y + item.height / 2;
+      const rad = -(item.rot || 0) * Math.PI / 180;
+      const dx = x - cx;
+      const dy = y - cy;
+      const lx = dx * Math.cos(rad) - dy * Math.sin(rad) + item.width / 2;
+      const ly = dx * Math.sin(rad) + dy * Math.cos(rad) + item.height / 2;
+      if (lx < 0 || ly < 0 || lx > item.width || ly > item.height) return null;
+      return { lx: lx, ly: ly };
+    }
+
+    /** 把物品局部坐标转回设计稿坐标，采样露出点时使用。 */
+    function scenePointFromLocal(item, lx, ly) {
+      const cx = item.x + item.width / 2;
+      const cy = item.y + item.height / 2;
+      const rad = (item.rot || 0) * Math.PI / 180;
+      const dx = lx - item.width / 2;
+      const dy = ly - item.height / 2;
+      return {
+        x: cx + dx * Math.cos(rad) - dy * Math.sin(rad),
+        y: cy + dx * Math.sin(rad) + dy * Math.cos(rad)
+      };
+    }
+
+    /** 判断设计稿坐标是否点中该物品的可见像素。 */
+    function itemHitsPoint(item, x, y) {
+      const local = localPointInItem(item, x, y);
+      if (!local) return false;
+      const mask = alphaMasks[item.image];
+      if (!mask) return true;
+      const px = Math.min(mask.width - 1, Math.max(0, Math.floor(local.lx / item.width * mask.width)));
+      const py = Math.min(mask.height - 1, Math.max(0, Math.floor(local.ly / item.height * mask.height)));
+      return mask.data[(py * mask.width + px) * 4 + 3] >= ALPHA_HIT;
+    }
+
+    /** 找出点击位置最上层的可见物品。 */
+    function topItemAt(x, y) {
+      return items
+        .filter(item => item.inScene)
+        .sort((a, b) => b.zIndex - a.zIndex)
+        .find(item => itemHitsPoint(item, x, y)) || null;
+    }
+
+    /** 旋转后物品的轴对齐包围盒，用来快速排除不可能重叠的物件。 */
+    function rotatedBounds(item) {
+      const corners = [
+        scenePointFromLocal(item, 0, 0),
+        scenePointFromLocal(item, item.width, 0),
+        scenePointFromLocal(item, 0, item.height),
+        scenePointFromLocal(item, item.width, item.height)
+      ];
+      return {
+        x1: Math.min(...corners.map(point => point.x)),
+        y1: Math.min(...corners.map(point => point.y)),
+        x2: Math.max(...corners.map(point => point.x)),
+        y2: Math.max(...corners.map(point => point.y))
+      };
+    }
+
+    /** 两个旋转包围盒是否相交。 */
+    function boundsOverlap(a, b) {
+      return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+    }
+
+    /** 按采样点统计下层可见像素被上层盖住的数量。 */
+    function countCoveredSamples(lower, upper, samples) {
+      const mask = alphaMasks[lower.image];
+      let covered = 0;
+      let opaque = 0;
+      for (let row = 0; row < samples; row++) {
+        for (let col = 0; col < samples; col++) {
+          const lx = (col + 0.5) / samples * lower.width;
+          const ly = (row + 0.5) / samples * lower.height;
+          if (mask) {
+            const px = Math.min(mask.width - 1, Math.max(0, Math.floor(lx / lower.width * mask.width)));
+            const py = Math.min(mask.height - 1, Math.max(0, Math.floor(ly / lower.height * mask.height)));
+            if (mask.data[(py * mask.width + px) * 4 + 3] < ALPHA_HIT) continue;
+          }
+          opaque += 1;
+          const point = scenePointFromLocal(lower, lx, ly);
+          if (itemHitsPoint(upper, point.x, point.y)) covered += 1;
+        }
+      }
+      return { covered: covered, opaque: opaque };
+    }
+
+    /** 采样结果是否达到盖住标准：点数和比例都要够，避免边缘轻触误判。 */
+    function coverReached(stats) {
+      if (!stats.opaque) return stats.covered >= COVER_MIN_HITS;
+      return stats.covered >= COVER_MIN_HITS && stats.covered / stats.opaque >= COVER_MIN_RATIO;
+    }
+
+    /** 上层可见像素是否真正压住下层，透明空白重叠不算。 */
+    function visuallyCovers(upper, lower) {
+      if (!boundsOverlap(rotatedBounds(upper), rotatedBounds(lower))) return false;
+      const first = countCoveredSamples(lower, upper, COVER_SAMPLES);
+      if (coverReached(first)) return true;
+      if (first.opaque > 0) return false;
+      return coverReached(countCoveredSamples(lower, upper, COVER_SAMPLES * 2));
+    }
+
+    /** 没有被更高层物品的可见像素压住时才能拿。 */
     function isPickable(item) {
       if (!item.inScene) return false;
-      return !items.some(other => other.inScene && other.zIndex > item.zIndex && overlaps(item, other));
+      return !items.some(other => other.inScene && other.zIndex > item.zIndex && visuallyCovers(other, item));
     }
 
-    /** 该分类是否仍是未完成任务。 */
+    /** 当前顶部开放的收纳分类，最多两个。 */
+    function activeGoals() {
+      const limit = currentLevel().activeBoxCount || window.TidyGen.activeBoxCount || 2;
+      return currentLevel().goals.filter(goal => (collected[goal.category] || 0) < goal.need).slice(0, limit);
+    }
+
+    /** 该分类是否属于当前开放的收纳盒，且还没收满。 */
     function isNeeded(category) {
-      const goal = currentLevel().goals.find(g => g.category === category);
-      return !!goal && (collected[category] || 0) < goal.need;
+      return activeGoals().some(goal => goal.category === category);
     }
 
-    /** 全部任务完成。 */
+    /** 新分类开放后，把暂存栏里能收的物品自动收进去。 */
+    function absorbSlots() {
+      let moved = true;
+      while (moved) {
+        moved = false;
+        for (let i = 0; i < slots.length; i++) {
+          const item = items.find(entry => entry.id === slots[i]);
+          if (item && isNeeded(item.category)) {
+            slots.splice(i, 1);
+            collected[item.category] = (collected[item.category] || 0) + 1;
+            moved = true;
+            break;
+          }
+        }
+      }
+    }
+
+    /** 每类物品都收到对应数量，才算整屋整理完成。 */
     function isComplete() {
-      return currentLevel().goals.every(g => (collected[g.category] || 0) >= g.need);
+      return currentLevel().goals.every(goal => (collected[goal.category] || 0) >= goal.need);
     }
 
     /** 轻提示。 */
@@ -414,18 +623,19 @@
       el.style.setProperty("--rot", (item.rot || 0) + "deg");
     }
 
-    /** 刷新目标、槽位和关卡角标。 */
+    /** 刷新分类名称、收集数量、槽位和关卡角标；分类盒不展示物品图，方便玩家自己判断。 */
     function renderHud() {
       const level = currentLevel();
       $("levelBadge").innerHTML = "关卡<br>" + level.id;
-      $("goalList").innerHTML = level.goals.map(goal => {
+      $("goalList").innerHTML = activeGoals().map(goal => {
         const n = collected[goal.category] || 0;
-        const done = n >= goal.need;
-        return `<div class="goal ${done ? "done" : ""}" data-goal="${goal.category}"><img src="assets/tidy/${goal.category}.png" alt=""><div><b>${ITEM_NAMES[goal.category]}</b><span>${n}/${goal.need}</span></div></div>`;
+        const pct = Math.min(100, Math.round(n / goal.need * 100));
+        return `<div class="goal" data-goal="${goal.category}" aria-label="${goal.label} ${n}/${goal.need}"><b>${goal.label}</b><span class="goal-count">${n}/${goal.need}</span><span class="goal-bar"><i style="width:${pct}%"></i></span></div>`;
       }).join("");
       $("slots").innerHTML = Array.from({ length: slotCount }, (_, i) => {
         const item = items.find(entry => entry.id === slots[i]);
-        return `<button class="slot" data-slot="${i}" ${item ? "" : "disabled"}>${item ? `<img src="assets/tidy/${item.image}.png" alt="${ITEM_NAMES[item.category]}">` : ""}</button>`;
+        const hue = item ? `filter:hue-rotate(${item.hue || 0}deg)` : "";
+        return `<button class="slot" data-slot="${i}" ${item ? "" : "disabled"}>${item ? `<img src="assets/tidy/${item.image}.png" alt="${ITEM_NAMES[item.image] || item.image}" style="${hue}">` : ""}</button>`;
       }).join("");
     }
 
@@ -439,8 +649,8 @@
         const btn = document.createElement("button");
         btn.className = "item " + (isPickable(item) ? "pickable" : "blocked");
         btn.dataset.id = item.id;
-        btn.setAttribute("aria-label", ITEM_NAMES[item.category] || item.category);
-        btn.innerHTML = `<img src="assets/tidy/${item.image}.png" alt="">`;
+        btn.setAttribute("aria-label", ITEM_NAMES[item.image] || item.image);
+        btn.innerHTML = `<img src="assets/tidy/${item.image}.png" alt="" style="filter:hue-rotate(${item.hue || 0}deg)">`;
         layoutItem(btn, item);
         scene.appendChild(btn);
       });
@@ -451,6 +661,7 @@
       const fly = document.createElement("img");
       fly.className = "fly";
       fly.src = `assets/tidy/${item.image}.png`;
+      fly.style.filter = `hue-rotate(${item.hue || 0}deg)`;
       fly.style.left = fromRect.left + "px";
       fly.style.top = fromRect.top + "px";
       fly.style.width = fromRect.width + "px";
@@ -464,6 +675,16 @@
         fly.style.opacity = ".2";
       });
       setTimeout(() => { fly.remove(); done(); }, 430);
+    }
+
+    /** 切换弹层里的人物表情和庆祝动作。 */
+    function setMascotMood(mood, speech) {
+      const happy = mood === "happy";
+      $("mascotA").src = happy ? "assets/lulu-excited.jpg" : "assets/lulu.png";
+      $("mascotB").src = happy ? "assets/lumei-happy.jpg" : "assets/lumei.png";
+      $("mascotRow").classList.toggle("celebrate", happy);
+      $("mascotSpeech").hidden = !speech;
+      $("mascotSpeech").textContent = speech || "";
     }
 
     /** 打开结算或说明层。 */
@@ -480,7 +701,6 @@
     function startLevel(index, showStart) {
       levelIndex = (index + window.TidyGen.levelCount) % window.TidyGen.levelCount;
       activeLevel = window.TidyGen.createLevel(levelIndex);
-      activeLevel.goals.forEach(goal => { goal.label = ITEM_NAMES[goal.category]; });
       items = activeLevel.items.map(item => ({ ...item, inScene: true }));
       slots = [];
       slotCount = activeLevel.slotCount;
@@ -489,10 +709,11 @@
       busy = false;
       usedAd = false;
       started = !showStart;
+      setMascotMood("idle");
       renderHud();
       renderScene();
       if (showStart) {
-        showOverlay(activeLevel.name, "房间又乱了。只能拿最上面的东西，任务物品收齐就算整理完成。", "开始整理");
+        showOverlay(activeLevel.name, "房间又乱了。先收顶部两个分类，收满一个后会出来下一个。", "开始整理");
         $("overlayBtn").onclick = () => {
           started = true;
           $("overlay").classList.add("hidden");
@@ -508,6 +729,7 @@
     function failLevel() {
       started = false;
       busy = false;
+      setMascotMood("idle");
       showOverlay("槽位满了", "暂存栏已经放不下。可以看广告扩一格，或重新整理。", usedAd ? "重新整理" : "广告扩容 +1", "重置");
       $("overlayBtn").onclick = () => {
         if (usedAd) {
@@ -524,12 +746,21 @@
       $("overlaySecondary").onclick = () => startLevel(levelIndex, false);
     }
 
-    /** 通关结算。 */
+    /** 通关结算，并播放人物开心庆祝。 */
     function winLevel() {
       started = false;
       busy = false;
       const last = levelIndex === window.TidyGen.levelCount - 1;
-      showOverlay("整理完成", last ? "三间屋子都收拾好了。" : "这间屋子清爽多了。", last ? "再玩一次" : "下一关", "看看房间");
+      const unlockText = last
+        ? "噜噜：三间屋子都亮晶晶啦！噜妹：今天的整理大成功！"
+        : "噜噜：这间屋子收拾好啦！噜妹：下一间也交给我们吧！";
+      setMascotMood("happy", unlockText);
+      showOverlay(
+        last ? "全部整理完成" : "整理完成",
+        last ? "三间屋子的物品都收好了。" : "这间屋子的物品都收好了，下一间已经解锁。",
+        last ? "再玩一次" : "解锁下一关",
+        "看看房间"
+      );
       $("overlayBtn").onclick = () => startLevel(last ? 0 : levelIndex + 1, false);
       $("overlaySecondary").onclick = () => $("overlay").classList.add("hidden");
     }
@@ -548,7 +779,23 @@
       card.classList.add("bump");
     }
 
-    /** 拾取物品：任务物入目标，其他进槽。 */
+    /** 记录当前局面，供撤回恢复分类进度和暂存栏。 */
+    function snapshotState() {
+      return {
+        collected: { ...collected },
+        slots: slots.slice(),
+        scene: items.map(item => item.inScene)
+      };
+    }
+
+    /** 按快照恢复收集进度、暂存栏和场上物品。 */
+    function restoreState(snap) {
+      collected = { ...snap.collected };
+      slots = snap.slots.slice();
+      items.forEach((item, index) => { item.inScene = snap.scene[index]; });
+    }
+
+    /** 拾取物品：当前开放分类进收纳盒，其余进暂存槽。被上层可见像素压住时不能拿。 */
     function pickItem(id) {
       if (!started || busy) return;
       const item = items.find(entry => entry.id === id);
@@ -566,9 +813,10 @@
       if (isNeeded(item.category)) {
         const goalCard = document.querySelector(`.goal[data-goal="${item.category}"]`) || $("goalList");
         flyItem(item, fromRect, goalCard.getBoundingClientRect(), () => {
+          pushHistory(snapshotState());
           item.inScene = false;
           collected[item.category] = (collected[item.category] || 0) + 1;
-          pushHistory({ type: "goal", id: item.id, category: item.category });
+          absorbSlots();
           renderHud();
           renderScene();
           bumpGoal(item.category);
@@ -585,9 +833,9 @@
       }
       const slotEl = $("slots").children[slots.length] || $("slots");
       flyItem(item, fromRect, slotEl.getBoundingClientRect(), () => {
+        pushHistory(snapshotState());
         item.inScene = false;
         slots.push(item.id);
-        pushHistory({ type: "slot", id: item.id });
         renderHud();
         renderScene();
         const filled = $("slots").children[slots.length - 1];
@@ -605,9 +853,9 @@
       if (!item || !slotEl) return;
       busy = true;
       const fromRect = slotEl.getBoundingClientRect();
+      pushHistory(snapshotState());
       slots.splice(slotIndex, 1);
       item.inScene = true;
-      pushHistory({ type: "return", id: item.id });
       renderHud();
       renderScene();
       const target = document.querySelector(`.item[data-id="${item.id}"]`);
@@ -621,24 +869,12 @@
     /** 撤回上一步收取、入槽或放回。 */
     function undoLast() {
       if (!started || busy || !history.length) return;
-      const last = history.pop();
-      const item = items.find(entry => entry.id === last.id);
-      if (!item) return;
-      if (last.type === "goal") {
-        item.inScene = true;
-        collected[last.category] = Math.max(0, (collected[last.category] || 1) - 1);
-      } else if (last.type === "slot") {
-        slots = slots.filter(id => id !== last.id);
-        item.inScene = true;
-      } else if (last.type === "return") {
-        item.inScene = false;
-        slots.push(item.id);
-      }
+      restoreState(history.pop());
       renderHud();
       renderScene();
     }
 
-    /** 高亮一件当前可收取的任务物品，没有则高亮任意可拿物品。 */
+    /** 高亮一件当前还可收取的物品，没有则高亮任意可拿物品。 */
     function showHint() {
       if (!started || busy) return;
       document.querySelectorAll(".item.hint").forEach(el => el.classList.remove("hint"));
@@ -732,30 +968,17 @@
       musicTimer = 0;
     }
 
-    /** 切换背景音乐开关，并更新按钮图标。 */
-    function toggleMusic() {
-      if (musicOn && !musicTimer) {
-        startMusic();
-        toast("音乐已开启");
-        return;
-      }
-      musicOn = !musicOn;
-      $("musicBtn").innerHTML = musicOn
-        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4zm11.5 2a3.5 3.5 0 0 0-1.8-3.1v6.2A3.5 3.5 0 0 0 15.5 12zm-1.8-7.2v2.1a6 6 0 0 1 0 10.2v2.1a8 8 0 0 0 0-14.4z"/></svg>'
-        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4zm12.7 2 2.1-2.1-1.4-1.4L15.3 10l-2.1-2.1-1.4 1.4L13.9 12l-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4z"/></svg>';
-      if (musicOn) startMusic();
-      else stopMusic();
-      toast(musicOn ? "音乐已开启" : "音乐已关闭");
-    }
-
     $("scene").addEventListener("pointerdown", event => {
-      const btn = event.target.closest(".item");
+      const point = scenePointFromEvent(event);
+      const item = topItemAt(point.x, point.y);
+      const btn = item ? document.querySelector(`.item[data-id="${item.id}"]`) : null;
       if (btn) btn.classList.add("pressed");
     });
     $("scene").addEventListener("pointerup", event => {
       document.querySelectorAll(".item.pressed").forEach(el => el.classList.remove("pressed"));
-      const btn = event.target.closest(".item");
-      if (btn) pickItem(btn.dataset.id);
+      const point = scenePointFromEvent(event);
+      const item = topItemAt(point.x, point.y);
+      if (item) pickItem(item.id);
     });
     $("slots").addEventListener("click", event => {
       const slot = event.target.closest(".slot");
@@ -764,8 +987,6 @@
     });
     $("undoBtn").addEventListener("click", undoLast);
     $("hintBtn").addEventListener("click", showHint);
-    $("adBtn").addEventListener("click", unlockByAd);
-    $("musicBtn").addEventListener("click", toggleMusic);
     $("resetBtn").addEventListener("click", () => startLevel(levelIndex, false));
     $("nextBtn").addEventListener("click", () => startLevel(levelIndex + 1, false));
     document.addEventListener("pointerdown", () => {
@@ -774,6 +995,7 @@
       });
     });
 
+    preloadAlphaMasks();
     startLevel(0, true);
   </script>
 </body>
