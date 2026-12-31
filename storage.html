@@ -182,17 +182,16 @@
       background: transparent;
       transform: rotate(var(--rot, 0deg));
       transform-origin: center;
-      filter: drop-shadow(0 .28rem .18rem rgba(70, 42, 18, .4));
-      transition: transform .16s ease, filter .16s ease, opacity .16s ease;
+      transition: transform .16s ease, opacity .16s ease;
       pointer-events: none;
     }
     .item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-    .item.blocked { filter: brightness(.9) drop-shadow(0 .12rem .08rem rgba(70, 42, 18, .22)); }
+    .item.blocked { opacity: .9; }
     .item.pickable:active, .item.pressed { transform: rotate(var(--rot, 0deg)) scale(1.08); }
     .item.lifting { opacity: 0; transform: rotate(var(--rot, 0deg)) scale(1.12); }
     .item.hint { animation: hint .8s ease-in-out infinite; z-index: 240 !important; }
     .item.shake { animation: shake .28s ease; }
-    @keyframes hint { 50% { transform: rotate(var(--rot, 0deg)) scale(1.1); filter: drop-shadow(0 0 .6rem #ffd36a); } }
+    @keyframes hint { 50% { transform: rotate(var(--rot, 0deg)) scale(1.1); opacity: .82; } }
     @keyframes shake { 25% { transform: rotate(var(--rot, 0deg)) translateX(-.2rem); } 75% { transform: rotate(var(--rot, 0deg)) translateX(.2rem); } }
     @keyframes bump { 50% { transform: scale(1.06); } }
     @keyframes pop { from { transform: scale(.4); opacity: .2; } }
@@ -276,8 +275,7 @@
       position: fixed;
       z-index: 560;
       pointer-events: none;
-      filter: drop-shadow(0 .3rem .2rem rgba(70, 42, 18, .28));
-      transition: transform .42s cubic-bezier(.18,.82,.22,1), opacity .42s ease, filter .42s ease;
+      transition: transform .42s cubic-bezier(.18,.82,.22,1), opacity .42s ease;
     }
     .toast {
       position: fixed;
@@ -399,6 +397,8 @@
     let musicOn = true;
     /** 各素材透明通道，按肉眼可见像素判断遮挡和点击。 */
     const alphaMasks = {};
+    /** 已按色相烘焙好的物品图，避免手机上给每件物品加滤镜。 */
+    const tintedSprites = {};
     /** 透明度低于该值视为空白，点击可穿透到下面的物品。 */
     const ALPHA_HIT = 28;
     /** 判断上层是否压住下层可见像素时的采样格数。 */
@@ -427,13 +427,17 @@
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0);
-          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          alphaMasks[name] = { width: canvas.width, height: canvas.height, data: pixels.data };
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            alphaMasks[name] = { width: canvas.width, height: canvas.height, data: pixels.data, image: img };
+          } catch (err) {
+            alphaMasks[name] = { width: img.naturalWidth, height: img.naturalHeight, data: null, image: img };
+          }
           resolve(alphaMasks[name]);
         };
         img.onerror = () => {
@@ -444,10 +448,40 @@
       });
     }
 
-    /** 预加载全部素材透明通道，完成后按可见像素重绘遮挡。 */
-    function preloadAlphaMasks() {
-      return Promise.all(Object.keys(ITEM_NAMES).map(loadAlphaMask)).then(() => {
-        if (activeLevel) renderScene();
+    /** 按色相烘焙一张物品图；失败时退回原图，避免手机滤镜漏画。 */
+    function buildTintedSprite(image, hue) {
+      const key = image + ":" + (hue || 0);
+      if (!hue || tintedSprites[key]) return;
+      const mask = alphaMasks[image];
+      if (!mask || !mask.image) return;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = mask.width;
+        canvas.height = mask.height;
+        const ctx = canvas.getContext("2d");
+        ctx.filter = "hue-rotate(" + hue + "deg)";
+        ctx.drawImage(mask.image, 0, 0);
+        tintedSprites[key] = canvas.toDataURL("image/png");
+      } catch (err) {
+        tintedSprites[key] = "";
+      }
+    }
+
+    /** 优先返回已烘焙的变色图，没有则用原图。 */
+    function spriteSrc(image, hue) {
+      const tinted = tintedSprites[image + ":" + (hue || 0)];
+      return tinted || ("assets/tidy/" + image + ".png");
+    }
+
+    /** 预加载本关用到的素材透明通道和变色图，完成后重绘遮挡。 */
+    function preloadLevelSprites() {
+      const names = [...new Set(items.map(item => item.image))];
+      return Promise.all(names.map(loadAlphaMask)).then(() => {
+        items.forEach(item => buildTintedSprite(item.image, item.hue || 0));
+        if (activeLevel) {
+          renderHud();
+          renderScene();
+        }
       });
     }
 
@@ -491,7 +525,7 @@
       const local = localPointInItem(item, x, y);
       if (!local) return false;
       const mask = alphaMasks[item.image];
-      if (!mask) return true;
+      if (!mask || !mask.data) return true;
       const px = Math.min(mask.width - 1, Math.max(0, Math.floor(local.lx / item.width * mask.width)));
       const py = Math.min(mask.height - 1, Math.max(0, Math.floor(local.ly / item.height * mask.height)));
       return mask.data[(py * mask.width + px) * 4 + 3] >= ALPHA_HIT;
@@ -535,7 +569,7 @@
         for (let col = 0; col < samples; col++) {
           const lx = (col + 0.5) / samples * lower.width;
           const ly = (row + 0.5) / samples * lower.height;
-          if (mask) {
+          if (mask && mask.data) {
             const px = Math.min(mask.width - 1, Math.max(0, Math.floor(lx / lower.width * mask.width)));
             const py = Math.min(mask.height - 1, Math.max(0, Math.floor(ly / lower.height * mask.height)));
             if (mask.data[(py * mask.width + px) * 4 + 3] < ALPHA_HIT) continue;
@@ -634,8 +668,7 @@
       }).join("");
       $("slots").innerHTML = Array.from({ length: slotCount }, (_, i) => {
         const item = items.find(entry => entry.id === slots[i]);
-        const hue = item ? `filter:hue-rotate(${item.hue || 0}deg)` : "";
-        return `<button class="slot" data-slot="${i}" ${item ? "" : "disabled"}>${item ? `<img src="assets/tidy/${item.image}.png" alt="${ITEM_NAMES[item.image] || item.image}" style="${hue}">` : ""}</button>`;
+        return `<button class="slot" data-slot="${i}" ${item ? "" : "disabled"}>${item ? `<img src="${spriteSrc(item.image, item.hue)}" alt="${ITEM_NAMES[item.image] || item.image}">` : ""}</button>`;
       }).join("");
     }
 
@@ -650,7 +683,7 @@
         btn.className = "item " + (isPickable(item) ? "pickable" : "blocked");
         btn.dataset.id = item.id;
         btn.setAttribute("aria-label", ITEM_NAMES[item.image] || item.image);
-        btn.innerHTML = `<img src="assets/tidy/${item.image}.png" alt="" style="filter:hue-rotate(${item.hue || 0}deg)">`;
+        btn.innerHTML = `<img src="${spriteSrc(item.image, item.hue)}" alt="">`;
         layoutItem(btn, item);
         scene.appendChild(btn);
       });
@@ -660,8 +693,7 @@
     function flyItem(item, fromRect, toRect, done) {
       const fly = document.createElement("img");
       fly.className = "fly";
-      fly.src = `assets/tidy/${item.image}.png`;
-      fly.style.filter = `hue-rotate(${item.hue || 0}deg)`;
+      fly.src = spriteSrc(item.image, item.hue);
       fly.style.left = fromRect.left + "px";
       fly.style.top = fromRect.top + "px";
       fly.style.width = fromRect.width + "px";
@@ -712,6 +744,7 @@
       setMascotMood("idle");
       renderHud();
       renderScene();
+      preloadLevelSprites();
       if (showStart) {
         showOverlay(activeLevel.name, "房间又乱了。先收顶部两个分类，收满一个后会出来下一个。", "开始整理");
         $("overlayBtn").onclick = () => {
@@ -995,7 +1028,6 @@
       });
     });
 
-    preloadAlphaMasks();
     startLevel(0, true);
   </script>
 </body>
