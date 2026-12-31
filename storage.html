@@ -355,6 +355,8 @@
     let musicTimer = 0;
     /** 背景音乐当前步。 */
     let musicStep = 0;
+    /** 总音量节点，避免每个音符直接打到输出导致过轻或爆音。 */
+    let masterGain = null;
 
     /** 当前关卡配置。 */
     function currentLevel() {
@@ -661,45 +663,64 @@
       toast("已解锁 1 个暂存格");
     }
 
-    /** 确保音频上下文可用。 */
+    /** 确保音频上下文和总音量节点可用。 */
     function ensureAudio() {
-      audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx ||= new Ctx();
+      if (!masterGain) {
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.9;
+        masterGain.connect(audioCtx.destination);
+      }
       return audioCtx;
+    }
+
+    /** 在用户点击后恢复被浏览器挂起的音频。 */
+    async function unlockAudio() {
+      const ctx = ensureAudio();
+      if (!ctx) return null;
+      if (ctx.state !== "running") {
+        try { await ctx.resume(); } catch (err) { return ctx; }
+      }
+      return ctx;
     }
 
     /** 播放一个短促的合成音，用来拼出循环节奏。 */
     function beep(freq, duration, type, gainValue, when) {
-      const ctx = ensureAudio();
+      const ctx = audioCtx;
+      if (!ctx || !masterGain || ctx.state !== "running") return;
+      const startAt = Math.max(when, ctx.currentTime + 0.01);
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, when);
-      gain.gain.setValueAtTime(gainValue, when);
-      gain.gain.exponentialRampToValueAtTime(0.001, when + duration);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(when);
-      osc.stop(when + duration + 0.02);
+      osc.frequency.setValueAtTime(freq, startAt);
+      gain.gain.setValueAtTime(gainValue, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.001, startAt + duration);
+      osc.connect(gain).connect(masterGain);
+      osc.start(startAt);
+      osc.stop(startAt + duration + 0.02);
     }
 
     /** 按当前步推进一小段魔性循环。 */
     function tickMusic() {
-      if (!musicOn || !audioCtx) return;
+      if (!musicOn || !audioCtx || audioCtx.state !== "running") return;
       const now = audioCtx.currentTime;
       const melody = [659, 784, 880, 784, 659, 587, 523, 587, 659, 784, 988, 880, 784, 659, 587, 523];
       const bass = [165, 165, 196, 196, 147, 147, 175, 175];
       const step = musicStep % 16;
-      beep(melody[step], 0.16, "square", 0.035, now);
-      if (step % 2 === 0) beep(bass[(step / 2) % bass.length], 0.18, "triangle", 0.05, now);
-      if (step % 4 === 0) beep(90, 0.12, "sine", 0.08, now);
-      if (step % 4 === 2) beep(180, 0.08, "square", 0.03, now);
+      beep(melody[step], 0.16, "square", 0.08, now);
+      if (step % 2 === 0) beep(bass[(step / 2) % bass.length], 0.18, "triangle", 0.11, now);
+      if (step % 4 === 0) beep(90, 0.12, "sine", 0.16, now);
+      if (step % 4 === 2) beep(180, 0.08, "square", 0.06, now);
       musicStep += 1;
     }
 
-    /** 开始循环背景音乐。 */
-    function startMusic() {
+    /** 开始循环背景音乐。必须等音频上下文真正运行后再排程。 */
+    async function startMusic() {
       if (!musicOn) return;
-      ensureAudio();
+      const ctx = await unlockAudio();
+      if (!ctx || ctx.state !== "running") return;
       if (musicTimer) return;
       tickMusic();
       musicTimer = setInterval(tickMusic, 180);
@@ -713,6 +734,11 @@
 
     /** 切换背景音乐开关，并更新按钮图标。 */
     function toggleMusic() {
+      if (musicOn && !musicTimer) {
+        startMusic();
+        toast("音乐已开启");
+        return;
+      }
       musicOn = !musicOn;
       $("musicBtn").innerHTML = musicOn
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4zm11.5 2a3.5 3.5 0 0 0-1.8-3.1v6.2A3.5 3.5 0 0 0 15.5 12zm-1.8-7.2v2.1a6 6 0 0 1 0 10.2v2.1a8 8 0 0 0 0-14.4z"/></svg>'
@@ -742,6 +768,11 @@
     $("musicBtn").addEventListener("click", toggleMusic);
     $("resetBtn").addEventListener("click", () => startLevel(levelIndex, false));
     $("nextBtn").addEventListener("click", () => startLevel(levelIndex + 1, false));
+    document.addEventListener("pointerdown", () => {
+      unlockAudio().then(() => {
+        if (musicOn && started) startMusic();
+      });
+    });
 
     startLevel(0, true);
   </script>
