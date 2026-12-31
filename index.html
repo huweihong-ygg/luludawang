@@ -367,7 +367,7 @@
         <div class="targets" id="targets"></div>
       </div>
       <div class="side-bottom">
-        <div class="how"><b>怎么玩</b><br>交换相邻果实，连成三个或更多即可消除。剩余步数用完之前完成目标！</div>
+        <div class="how"><b>怎么玩</b><br>交换相邻果实，连成三个或更多即可消除。剩余步数用完之前完成目标！<br><br><a href="storage.html" style="color:#d86a1c;font-weight:900;text-decoration:none">去玩房间整理 →</a></div>
       </div>
     </aside>
     <section class="center">
@@ -377,6 +377,7 @@
           <button data-mobile-action="sound" title="声音">🔊</button>
           <button data-mobile-action="help" title="玩法说明">?</button>
           <button data-mobile-action="restart" title="重开本关">↻</button>
+          <button data-mobile-action="storage" title="房间整理">🧺</button>
         </div>
       </div>
       <div class="mobile-board-head">
@@ -419,6 +420,7 @@
           <button class="icon-btn" id="soundBtn" title="声音">🔊</button>
           <button class="icon-btn" id="restartBtn" title="重开本关">↻</button>
           <button class="icon-btn" id="helpBtn" title="玩法说明">?</button>
+          <button class="icon-btn" id="storageBtn" title="房间整理">🧺</button>
         </div>
       </div>
       <div class="board-panel">
@@ -1787,13 +1789,15 @@
     $("overlayTitle").textContent = "噜噜消消乐";
     $("overlayText").textContent = `帮${CHARACTERS[character].name}把果篮装满吧！点击或滑动交换相邻果实，连成三个即可消除。`;
     $("overlayBtn").textContent = "开始采摘";
-    $("overlaySecondary").style.display = "none";
+    $("overlaySecondary").style.display = "inline-block";
+    $("overlaySecondary").textContent = "房间整理";
     $("overlayBtn").onclick = () => {
       started = true;
       $("overlay").classList.add("hidden");
       playSound("ready");
       scheduleHint();
     };
+    $("overlaySecondary").onclick = () => { location.href = "storage.html"; };
     $("overlay").classList.remove("hidden");
   }
 
@@ -1925,6 +1929,8 @@
   $("soundBtn").addEventListener("click", toggleSound);
   $("restartBtn").addEventListener("click", () => { if (!busy) startLevel(level, false); });
   $("helpBtn").addEventListener("click", showHelp);
+  $("storageBtn").addEventListener("click", () => { location.href = "storage.html"; });
+  document.querySelectorAll("[data-mobile-action=storage]").forEach(el => el.addEventListener("click", () => { location.href = "storage.html"; }));
   $("levelButtons").addEventListener("click", onLevelButtonClick);
   $("mobileLevelButtons").addEventListener("click", onLevelButtonClick);
   window.addEventListener("resize", () => requestAnimationFrame(layout));

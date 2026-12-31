@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f3e2c4">
+  <title>噜噜房间整理</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --ink: #5a3d2c;
+      --muted: #9a7458;
+      --cream: #fff6e8;
+      --panel: #fffaf1;
+      --line: #e6cba8;
+      --teal: #2f9b86;
+      --dark: #3d342c;
+      --space-1: .25rem;
+      --space-2: .5rem;
+      --space-3: .75rem;
+      --space-4: 1rem;
+      --radius-sm: .55rem;
+      --radius-md: .9rem;
+      --radius-lg: 1.2rem;
+    }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body {
+      font-family: "Nunito", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: #d9c09a;
+    }
+    button { font: inherit; border: 0; cursor: pointer; color: inherit; }
+    .page {
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      background: #d2b48c;
+    }
+    .game {
+      width: min(26.5rem, 100%);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #f4e4c8;
+      position: relative;
+    }
+    .hud {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      background: linear-gradient(#f8edd8, #f0ddbf);
+      z-index: 5;
+    }
+    .top-row, .tray-row, .goals, .slots, .footer, .dialog .row, .mascots {
+      display: flex;
+    }
+    .top-row, .tray-row { align-items: stretch; gap: var(--space-2); }
+    .level-badge {
+      min-width: 3.3rem;
+      border-radius: var(--radius-md);
+      background: #c9843d;
+      color: #fff8ea;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: .76rem;
+      line-height: 1.15;
+      box-shadow: 0 .18rem 0 #a86a2c;
+    }
+    .goals { flex: 1; gap: .28rem; min-width: 0; }
+    .goal {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: .28rem;
+      padding: var(--space-1) .35rem;
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      border: 2px solid #efd7b4;
+      min-width: 0;
+    }
+    .goal.done { background: #e7f3d4; border-color: #b7d48a; }
+    .goal img { width: 1.7rem; height: 1.7rem; object-fit: contain; flex: 0 0 auto; }
+    .goal b { display: block; font-size: .64rem; white-space: nowrap; }
+    .goal span { color: var(--teal); font-weight: 900; font-size: .74rem; }
+    .ad-btn {
+      width: 3.9rem;
+      border-radius: var(--radius-md);
+      background: var(--dark);
+      color: #f6e7cf;
+      font-size: .66rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    .slots {
+      flex: 1;
+      gap: .22rem;
+      padding: .32rem;
+      border-radius: var(--radius-md);
+      background: #fffdf8;
+      border: 2px solid #ead3b0;
+    }
+    .slot {
+      flex: 1;
+      aspect-ratio: 1;
+      border-radius: var(--radius-sm);
+      background: #f7efe3;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+    }
+    .slot img { width: 88%; height: 88%; object-fit: contain; }
+    .tool-btn {
+      width: 2.25rem;
+      height: 2.25rem;
+      align-self: center;
+      border-radius: var(--radius-sm);
+      background: #4a4038;
+      color: #f4e6d0;
+      font-size: .95rem;
+    }
+    .scene-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      background: #e4cba6;
+    }
+    .scene {
+      position: relative;
+      height: 100%;
+      aspect-ratio: 720 / 1280;
+      width: auto;
+      max-width: 100%;
+      background: #d8c09a center / 100% 100% no-repeat;
+    }
+    .item {
+      position: absolute;
+      padding: 0;
+      background: transparent;
+      transform: rotate(var(--rot, 0deg));
+      transform-origin: center;
+      filter: drop-shadow(0 .22rem .16rem rgba(70, 42, 18, .32));
+    }
+    .item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .item.blocked { filter: brightness(.9) drop-shadow(0 .12rem .08rem rgba(70, 42, 18, .22)); }
+    .item.pickable:active, .item.pressed { transform: rotate(var(--rot, 0deg)) scale(1.08); }
+    .item.hint { animation: hint .8s ease-in-out infinite; }
+    .item.shake { animation: shake .28s ease; }
+    @keyframes hint { 50% { transform: rotate(var(--rot, 0deg)) scale(1.1); filter: drop-shadow(0 0 .6rem #ffd36a); } }
+    @keyframes shake { 25% { transform: rotate(var(--rot, 0deg)) translateX(-.2rem); } 75% { transform: rotate(var(--rot, 0deg)) translateX(.2rem); } }
+    .footer {
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3) var(--space-3);
+      background: #f1dfc2;
+    }
+    .footer button, .footer a {
+      flex: 1;
+      height: 2.15rem;
+      border-radius: var(--radius-md);
+      background: #fff8ee;
+      font-weight: 900;
+      font-size: .76rem;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      color: inherit;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: var(--space-4);
+      background: rgba(62, 42, 24, .4);
+      z-index: 20;
+    }
+    .overlay.hidden { display: none; }
+    .dialog {
+      width: min(18.5rem, 100%);
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      background: #fffaf2;
+      text-align: center;
+    }
+    .mascots { justify-content: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+    .mascots img {
+      width: 4.2rem;
+      height: 4.2rem;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #f0d7b0;
+    }
+    .dialog h2 { margin: .2rem 0; }
+    .dialog p { margin: 0 0 1rem; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+    .dialog .row { justify-content: center; gap: var(--space-2); }
+    .primary, .secondary {
+      border-radius: var(--radius-md);
+      padding: .65rem 1rem;
+      font-weight: 900;
+    }
+    .primary { background: #e39a45; color: #fff; }
+    .secondary { background: #f0e2cc; }
+    .fly {
+      position: fixed;
+      z-index: 40;
+      pointer-events: none;
+      transition: transform .36s cubic-bezier(.2,.8,.3,1), opacity .36s;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 4.2rem;
+      transform: translateX(-50%);
+      background: #3d342c;
+      color: #fff6e8;
+      padding: .55rem .9rem;
+      border-radius: .7rem;
+      font-size: .75rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="game">
+      <header class="hud">
+        <div class="top-row">
+          <div class="level-badge" id="levelBadge">关卡<br>1</div>
+          <div class="goals" id="goalList"></div>
+          <button class="ad-btn" id="adBtn">广告解锁<br>▶</button>
+        </div>
+        <div class="tray-row">
+          <div class="slots" id="slots"></div>
+          <button class="tool-btn" id="undoBtn" title="撤回">↶</button>
+          <button class="tool-btn" id="hintBtn" title="提示">▶</button>
+        </div>
+      </header>
+
+      <section class="scene-wrap">
+        <div class="scene" id="scene"></div>
+        <div class="overlay" id="overlay">
+          <div class="dialog">
+            <div class="mascots">
+              <img src="assets/lulu.png" alt="噜噜">
+              <img src="assets/lumei.png" alt="噜妹">
+            </div>
+            <h2 id="overlayTitle">房间整理</h2>
+            <p id="overlayText">房间太乱了。先拿走最上面的东西，把任务物品收齐。</p>
+            <div class="row">
+              <button class="primary" id="overlayBtn">开始整理</button>
+              <button class="secondary" id="overlaySecondary" hidden>重置</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <button id="resetBtn">重置</button>
+        <button id="nextBtn">下一关</button>
+        <a href="index.html">回三消</a>
+      </footer>
+    </div>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="tidyLevels.js"></script>
+  <script>
+    /** 物品中文名，用于提示、目标和无障碍标签。 */
+    const ITEM_NAMES = {
+      handbag: "手提包", thermos: "热水瓶", sunglasses: "墨镜", raincoat: "雨衣",
+      backpack: "背包", teddy: "玩偶", clothes: "衣服", purple_cloth: "布料",
+      mug: "杯子", book: "书本", remote: "遥控器", pillow: "枕头",
+      slippers: "拖鞋", plant: "盆栽", snack: "零食", bottle: "水瓶",
+      scarf: "围巾", newspaper: "报纸", laptop: "电脑", jeans: "牛仔裤",
+      tshirt: "T恤", socks: "袜子", blanket: "毯子", magazine: "杂志",
+      vase: "花瓶", photo: "相框", candle: "蜡烛", charger: "充电线",
+      umbrella: "雨伞", keys: "钥匙", cushion: "靠垫", laundry: "脏衣篓",
+      cardboard: "纸箱", gloves: "手套", soccer: "足球", banana: "香蕉",
+      boots: "雨靴", strawhat: "草帽", cap: "帽子", sneakers: "球鞋",
+      pan: "平底锅", tissue: "纸巾", toolbox: "工具箱", hammer: "锤子",
+      paint: "油漆", duck: "小鸭", headphones: "耳机", flashlight: "手电",
+      basketball: "篮球", dumbbell: "哑铃", guitar: "吉他", violin: "小提琴",
+      racket: "球拍", heels: "高跟鞋", controller: "手柄", rabbit: "兔子玩偶",
+      hanger: "衣架", bucket: "水桶", broom: "扫帚", yarn: "毛线",
+      skateboard: "滑板", helmet: "头盔", suitcase: "行李箱", yogamat: "瑜伽垫",
+      plates: "盘子", bowl: "碗", cuttingboard: "菜板", sponge: "海绵",
+      dishsoap: "洗洁精", chopsticks: "筷子", kettle: "水壶", apron: "围裙",
+      trashbag: "垃圾袋", fork: "叉子", spoon: "勺子", potlid: "锅盖",
+      jamjar: "果酱", lemon: "柠檬", onion: "洋葱", ricecooker: "电饭煲"
+    };
+
+    const $ = id => document.getElementById(id);
+    /** 当前关卡下标。 */
+    let levelIndex = 0;
+    /** 场上物品状态。 */
+    let items = [];
+    /** 暂存槽中的物品 id。 */
+    let slots = [];
+    /** 当前槽位数，广告解锁后可增加。 */
+    let slotCount = 7;
+    /** 各分类已收集数量。 */
+    let collected = {};
+    /** 操作历史，供撤回使用。 */
+    let history = [];
+    /** 动画锁。 */
+    let busy = false;
+    /** 是否已开始本关。 */
+    let started = false;
+    /** 本局是否用过广告扩容。 */
+    let usedAd = false;
+    /** 遮挡判定时收缩比例，与关卡生成保持一致。 */
+    const HIT_PAD = 0.16;
+
+    /** 当前关卡配置。 */
+    function currentLevel() {
+      return window.TIDY_LEVELS.levels[levelIndex];
+    }
+
+    /** 收缩后的矩形重叠，减少透明边误挡。 */
+    function overlaps(a, b) {
+      const ax1 = a.x + a.width * HIT_PAD;
+      const ay1 = a.y + a.height * HIT_PAD;
+      const ax2 = a.x + a.width * (1 - HIT_PAD);
+      const ay2 = a.y + a.height * (1 - HIT_PAD);
+      const bx1 = b.x + b.width * HIT_PAD;
+      const by1 = b.y + b.height * HIT_PAD;
+      const bx2 = b.x + b.width * (1 - HIT_PAD);
+      const by2 = b.y + b.height * (1 - HIT_PAD);
+      return ax1 < bx2 && ax2 > bx1 && ay1 < by2 && ay2 > by1;
+    }
+
+    /** 只有没被更高层物品压住的物件才能拿。 */
+    function isPickable(item) {
+      if (!item.inScene) return false;
+      return !items.some(other => other.inScene && other.zIndex > item.zIndex && overlaps(item, other));
+    }
+
+    /** 该分类是否仍是未完成任务。 */
+    function isNeeded(category) {
+      const goal = currentLevel().goals.find(g => g.category === category);
+      return !!goal && (collected[category] || 0) < goal.need;
+    }
+
+    /** 全部任务完成。 */
+    function isComplete() {
+      return currentLevel().goals.every(g => (collected[g.category] || 0) >= g.need);
+    }
+
+    /** 轻提示。 */
+    function toast(text) {
+      const el = $("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    /** 把设计稿坐标换算到场景百分比。 */
+    function layoutItem(el, item) {
+      const dw = window.TIDY_LEVELS.designWidth;
+      const dh = window.TIDY_LEVELS.designHeight;
+      el.style.left = (item.x / dw * 100) + "%";
+      el.style.top = (item.y / dh * 100) + "%";
+      el.style.width = (item.width / dw * 100) + "%";
+      el.style.height = (item.height / dh * 100) + "%";
+      el.style.zIndex = String(10 + item.zIndex);
+      el.style.setProperty("--rot", (item.rot || 0) + "deg");
+    }
+
+    /** 刷新目标、槽位和关卡角标。 */
+    function renderHud() {
+      const level = currentLevel();
+      $("levelBadge").innerHTML = "关卡<br>" + level.id;
+      $("goalList").innerHTML = level.goals.map(goal => {
+        const n = collected[goal.category] || 0;
+        const done = n >= goal.need;
+        return `<div class="goal ${done ? "done" : ""}"><img src="assets/tidy/${goal.category}.png" alt=""><div><b>${goal.label}</b><span>${n}/${goal.need}</span></div></div>`;
+      }).join("");
+      $("slots").innerHTML = Array.from({ length: slotCount }, (_, i) => {
+        const item = items.find(entry => entry.id === slots[i]);
+        return `<button class="slot" data-slot="${i}" ${item ? "" : "disabled"}>${item ? `<img src="assets/tidy/${item.image}.png" alt="${ITEM_NAMES[item.category]}">` : ""}</button>`;
+      }).join("");
+    }
+
+    /** 按遮挡关系重绘房间里的杂物。 */
+    function renderScene() {
+      const scene = $("scene");
+      const level = currentLevel();
+      scene.style.backgroundImage = `url("${level.room}")`;
+      scene.innerHTML = "";
+      items.filter(item => item.inScene).forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "item " + (isPickable(item) ? "pickable" : "blocked");
+        btn.dataset.id = item.id;
+        btn.setAttribute("aria-label", ITEM_NAMES[item.category] || item.category);
+        btn.innerHTML = `<img src="assets/tidy/${item.image}.png" alt="">`;
+        layoutItem(btn, item);
+        scene.appendChild(btn);
+      });
+    }
+
+    /** 物品飞向目标或槽位。 */
+    function flyItem(item, fromEl, toEl, done) {
+      const start = fromEl.getBoundingClientRect();
+      const end = toEl.getBoundingClientRect();
+      const fly = document.createElement("img");
+      fly.className = "fly";
+      fly.src = `assets/tidy/${item.image}.png`;
+      fly.style.left = start.left + "px";
+      fly.style.top = start.top + "px";
+      fly.style.width = start.width + "px";
+      fly.style.height = start.height + "px";
+      document.body.appendChild(fly);
+      requestAnimationFrame(() => {
+        fly.style.transform = `translate(${end.left - start.left}px, ${end.top - start.top}px) scale(.4)`;
+        fly.style.opacity = ".15";
+      });
+      setTimeout(() => { fly.remove(); done(); }, 380);
+    }
+
+    /** 打开结算或说明层。 */
+    function showOverlay(title, text, primary, secondary) {
+      $("overlayTitle").textContent = title;
+      $("overlayText").textContent = text;
+      $("overlayBtn").textContent = primary;
+      $("overlaySecondary").hidden = !secondary;
+      $("overlaySecondary").textContent = secondary || "";
+      $("overlay").classList.remove("hidden");
+    }
+
+    /** 开始或重开一关。 */
+    function startLevel(index, showStart) {
+      levelIndex = (index + window.TIDY_LEVELS.levels.length) % window.TIDY_LEVELS.levels.length;
+      const level = currentLevel();
+      items = level.items.map(item => ({ ...item, inScene: true }));
+      slots = [];
+      slotCount = level.slotCount;
+      collected = {};
+      history = [];
+      busy = false;
+      usedAd = false;
+      started = !showStart;
+      renderHud();
+      renderScene();
+      if (showStart) {
+        showOverlay(level.name, "房间又乱了。只能拿最上面的东西，任务物品收齐就算整理完成。", "开始整理");
+        $("overlayBtn").onclick = () => {
+          started = true;
+          $("overlay").classList.add("hidden");
+        };
+      } else {
+        $("overlay").classList.add("hidden");
+      }
+    }
+
+    /** 槽满失败。 */
+    function failLevel() {
+      started = false;
+      busy = false;
+      showOverlay("槽位满了", "暂存栏已经放不下。可以看广告扩一格，或重新整理。", usedAd ? "重新整理" : "广告扩容 +1", "重置");
+      $("overlayBtn").onclick = () => {
+        if (usedAd) {
+          startLevel(levelIndex, false);
+          return;
+        }
+        usedAd = true;
+        slotCount += 1;
+        started = true;
+        $("overlay").classList.add("hidden");
+        renderHud();
+        toast("暂存栏已扩容");
+      };
+      $("overlaySecondary").onclick = () => startLevel(levelIndex, false);
+    }
+
+    /** 通关结算。 */
+    function winLevel() {
+      started = false;
+      busy = false;
+      const last = levelIndex === window.TIDY_LEVELS.levels.length - 1;
+      showOverlay("整理完成", last ? "三间屋子都收拾好了。" : "这间屋子清爽多了。", last ? "再玩一次" : "下一关", "看看房间");
+      $("overlayBtn").onclick = () => startLevel(last ? 0 : levelIndex + 1, false);
+      $("overlaySecondary").onclick = () => $("overlay").classList.add("hidden");
+    }
+
+    /** 记录一步，便于撤回。 */
+    function pushHistory(entry) {
+      history.push(entry);
+    }
+
+    /** 拾取物品：任务物入目标，其他进槽。 */
+    function pickItem(id) {
+      if (!started || busy) return;
+      const item = items.find(entry => entry.id === id);
+      const el = document.querySelector(`.item[data-id="${id}"]`);
+      if (!item || !el) return;
+      if (!isPickable(item)) {
+        el.classList.add("shake");
+        toast("它还被上面的东西压着");
+        setTimeout(() => el.classList.remove("shake"), 280);
+        return;
+      }
+      busy = true;
+      if (isNeeded(item.category)) {
+        flyItem(item, el, $("goalList"), () => {
+          item.inScene = false;
+          collected[item.category] = (collected[item.category] || 0) + 1;
+          pushHistory({ type: "goal", id: item.id, category: item.category });
+          renderHud();
+          renderScene();
+          busy = false;
+          if (isComplete()) winLevel();
+        });
+        return;
+      }
+      if (slots.length >= slotCount) {
+        busy = false;
+        failLevel();
+        return;
+      }
+      const slotEl = $("slots").children[slots.length] || $("slots");
+      flyItem(item, el, slotEl, () => {
+        item.inScene = false;
+        slots.push(item.id);
+        pushHistory({ type: "slot", id: item.id });
+        renderHud();
+        renderScene();
+        busy = false;
+      });
+    }
+
+    /** 把槽里的物品放回原处。 */
+    function returnSlotItem(slotIndex) {
+      if (!started || busy) return;
+      const id = slots[slotIndex];
+      const item = items.find(entry => entry.id === id);
+      if (!item) return;
+      slots.splice(slotIndex, 1);
+      item.inScene = true;
+      pushHistory({ type: "return", id: item.id });
+      renderHud();
+      renderScene();
+    }
+
+    /** 撤回上一步收取、入槽或放回。 */
+    function undoLast() {
+      if (!started || busy || !history.length) return;
+      const last = history.pop();
+      const item = items.find(entry => entry.id === last.id);
+      if (!item) return;
+      if (last.type === "goal") {
+        item.inScene = true;
+        collected[last.category] = Math.max(0, (collected[last.category] || 1) - 1);
+      } else if (last.type === "slot") {
+        slots = slots.filter(id => id !== last.id);
+        item.inScene = true;
+      } else if (last.type === "return") {
+        item.inScene = false;
+        slots.push(item.id);
+      }
+      renderHud();
+      renderScene();
+    }
+
+    /** 高亮一件当前可收取的任务物品，没有则高亮任意可拿物品。 */
+    function showHint() {
+      if (!started || busy) return;
+      document.querySelectorAll(".item.hint").forEach(el => el.classList.remove("hint"));
+      const target = items.find(item => isPickable(item) && isNeeded(item.category))
+        || items.find(item => isPickable(item));
+      if (!target) {
+        toast("现在没有能拿的东西");
+        return;
+      }
+      document.querySelector(`.item[data-id="${target.id}"]`)?.classList.add("hint");
+    }
+
+    /** 本地试玩里的广告解锁：直接扩一格暂存栏。 */
+    function unlockByAd() {
+      if (usedAd) {
+        toast("本关已经解锁过了");
+        return;
+      }
+      usedAd = true;
+      slotCount += 1;
+      renderHud();
+      toast("已解锁 1 个暂存格");
+    }
+
+    $("scene").addEventListener("pointerdown", event => {
+      const btn = event.target.closest(".item");
+      if (btn) btn.classList.add("pressed");
+    });
+    $("scene").addEventListener("pointerup", event => {
+      document.querySelectorAll(".item.pressed").forEach(el => el.classList.remove("pressed"));
+      const btn = event.target.closest(".item");
+      if (btn) pickItem(btn.dataset.id);
+    });
+    $("slots").addEventListener("click", event => {
+      const slot = event.target.closest(".slot");
+      if (!slot || slot.disabled) return;
+      returnSlotItem(Number(slot.dataset.slot));
+    });
+    $("undoBtn").addEventListener("click", undoLast);
+    $("hintBtn").addEventListener("click", showHint);
+    $("adBtn").addEventListener("click", unlockByAd);
+    $("resetBtn").addEventListener("click", () => startLevel(levelIndex, false));
+    $("nextBtn").addEventListener("click", () => startLevel(levelIndex + 1, false));
+
+    startLevel(0, true);
+  </script>
+</body>
+</html>
